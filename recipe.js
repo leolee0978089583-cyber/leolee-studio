@@ -62,13 +62,13 @@ if(o=="note")wrote[k]=!wrote[k];else open[k]=open[k]===+o?null:+o;redo(k);
 const p=root.querySelector(`.pt[data-p="${k}"]`);(o=="note"&&wrote[k]?p.querySelector("textarea"):p.querySelector(`[data-o="${o}"]`)).focus({preventScroll:o!="note"})});
 
 /* page */
-$("ing").innerHTML=R.I.map((g,a)=>`<div class="grp"><h3>${g[0]}</h3>${g.slice(1).map((r,b)=>`<label><input type="checkbox" id="i${a}-${b}"><span data-t="${r[0]}"></span><b data-t="${r[1]}"></b></label>`).join("")}</div>`).join("");
+$("ing").innerHTML=R.I.map((g,a)=>`<div class="grp"><h3>${g[0]}</h3>${g.slice(1).map((r,b)=>`<label><input type="checkbox" id="i${a}-${b}"><span data-t="${r[0].replace(/"/g,"&quot;")}"></span><b data-t="${r[1]}"></b></label>`).join("")}</div>`).join("");
 const row=document.createElement("div"),hint=$("method").querySelector(".small"),allBtn='<button class="all" hidden>Collapse all</button>';
 row.className="mrow";hint.replaceWith(row);row.append(hint);row.insertAdjacentHTML("beforeend",allBtn);
 $("steps").insertAdjacentHTML("afterend",`<div class="taste" id="tasting">${tasting()}</div>`);
 $("close").insertAdjacentHTML("beforebegin",allBtn);
 /* text that doesn't come from the page data, such as the safety line and the notes, converts too */
-const still=all(".warn,.sub,.story,#next-v dl,#next-v .lead,#ingredients>.small").map(e=>[e,e.innerHTML.replace(/&nbsp;/g,"\u00a0")]),pick=all("[data-u]");
+const still=all(".warn,.facts,.sub,.story,#next-v dl,#next-v .lead,#ingredients>.small").map(e=>[e,e.innerHTML.replace(/&nbsp;/g,"\u00a0")]),pick=all("[data-u]");
 pick.forEach(b=>b.onclick=()=>{imp=b.dataset.u=="oz";try{localStorage.setItem("units",b.dataset.u)}catch{}draw()});
 const draw=()=>{still.forEach(([e,h])=>e.innerHTML=units(h));pick.forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.u=="oz")==imp)));$("n").value=n;$("unit").textContent=U();$("less").disabled=n<2;$("more").disabled=n>11;let k=0;
 all("[data-t]").forEach(e=>e.innerHTML=fill(e.dataset.t));

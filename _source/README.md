@@ -35,7 +35,7 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 
 **Add a draft:** copy one in `drafts/drafts.mjs`, set `draft:'31 December 2026'`, and rebuild. A picture is optional: put `dish-id.webp` in the main folder and the page shows it. When every draft has a picture, the homepage list turns into picture cards.
 
-**Collections:** the list `C` in `build.mjs` holds each collection's cooked dishes and its drafts. Every dish has to be in one, or the build stops. The tiles on the homepage filter both lists.
+**Collections:** the list `C` in `build.mjs` holds each collection's cooked dishes and its drafts. Every dish has to be in one, or the build stops. The tiles on the homepage filter both lists. A collection with no cooked dish yet still gets a tile, which counts its drafts, as long as the picture named for it exists. From eight collections on, the tiles sit in two rows on a computer.
 
 **Cooked it:** move the object to `recipes/recipes.mjs`, swap `draft` for `ver:'v1'`, `cooked` and `times:1`, and move its id from the drafts to the cooked dishes of its collection in `build.mjs`. The page keeps its address. A cooked dish needs its picture.
 
@@ -43,9 +43,13 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 
 **Garnishes** are at the end of `recipes/recipes.mjs`, in the same format. A dish that uses one links to it instead of repeating it.
 
+**Sauces and stocks** have their own collection. Drafts are at the end of `drafts/drafts.mjs`. Cooked ones go to `recipes/recipes.mjs`. Dishes link to them too, like garnishes. A link inside an ingredient name works in every list.
+
+**Someone else’s recipe:** write it in our own words, and link the original page and video under "Where it came from".
+
 **Search engines:** the build writes `sitemap.xml` and `robots.txt`, and puts a labeled copy of the recipe in every cooked page. Nothing to do by hand.
 
-**Pictures:** put `dish-id.webp` in the main folder, 1300 wide with a clear background, then run `python3 _source/og.py dish-id` for the link picture. Label positions count the picture as 1500 wide.
+**Pictures:** put `dish-id.webp` in the main folder, 1300 wide with a clear background (the drawing scripts save it as `out/y-dish-id.webp`, so rename it), then run `python3 _source/og.py dish-id` for the link picture. Label positions count the picture as 1500 wide.
 
 **Plate labels** sit on the paper, never on the plate. `vb:[x,y,width,height]` adds paper around the picture, for example `vb:[-140,-40,1800,1260]`. Each label in `L` is `['word',x,y,tilt, arrow start x,y, arrow tip x,y]`. Add `'end'` when x is the right edge of the word, then `[x,y]` to bend the arrow yourself. Copy the NY strip.
 
@@ -55,4 +59,4 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 
 **Notes file:** readers write notes on each step and at the end, then send or download a .md file. It holds the dish, version, date, servings, units and every note. That file is how a cook gets into the dish sheet.
 
-In `painter/`, `scenes5.py`, `scenes4.py` and `scenes3.py` draw plates with no photo, and `photos2.py` traces the soup and the matcha from photos. The other scripts are the shared pastel tools. They need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.
+In `painter/`, `scenes6.py`, `scenes5.py`, `scenes4.py` and `scenes3.py` draw plates with no photo, and `photos2.py` traces the soup and the matcha from photos. The other scripts are the shared pastel tools. They need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.

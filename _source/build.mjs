@@ -11,6 +11,7 @@ const pv=process.argv.indexOf('--preview'),preview=pv>0,out=preview?path.resolve
 fs.mkdirSync(out,{recursive:true});
 const D=[...recipes,...frozen],DRAFTS=[...drafts,...frozenDrafts.map(d=>({...d,kind:'Frozen'}))].sort((a,b)=>new Date(b.draft)-new Date(a.draft)||a.title.localeCompare(b.title));
 
+// A collection with nothing cooked yet still gets a tile. It counts its drafts instead. From eight collections on, the tiles go in two rows.
 // The collections on the homepage: name, the dish whose picture stands for it, the cooked dishes in it, and the drafts in it.
 const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus','akadashi-bordelaise'],['goat-cheese-danbing']],
 ['Beef','ny-strip',['ny-strip','beurre-blanc','tartare','donburi'],['beef-wellington','wagyu-two-ways','beef-tendon-oden']],
@@ -18,7 +19,8 @@ const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus','akadashi
 ['Chicken','golden-soup',['golden-soup','fried-chicken'],[]],
 ['Drinks','matcha-latte',['matcha-latte','sicilian-coffee'],['mulled-zinfandel']],
 ['Sweets','creme-brulee',['creme-brulee','rice-pudding'],['brown-butter-banana-bread','piped-butter-cookies','apple-oatmeal-cookies']],
-['Garnishes','basil-oil',['basil-oil','garlic-chips','raspberry-gel','pickled-shallot'],['ginger-scallion-dip','pickled-lemon']]];
+['Garnishes','basil-oil',['basil-oil','garlic-chips','raspberry-gel','pickled-shallot'],['ginger-scallion-dip','pickled-lemon']],
+['Sauces and stocks','veal-stock',[],['veal-stock','peppercorn-sauce','red-wine-sauce']]];
 if(frozen.length||frozenDrafts.length)C.push(['Frozen',(frozen[0]||frozenDrafts[0]).id,frozen.map(d=>d.id),frozenDrafts.map(d=>d.id)]);
 const ALL='donburi'; // the picture on the "All recipes" tile
 
@@ -94,8 +96,8 @@ write('index.html',head('Leo Lee, recipes',num(D.length)+' dishes I’ve cooked 
 <h1 style="position:absolute;clip-path:inset(50%)">Leo Lee’s recipes</h1>
 <section class="top" aria-label="Recent dishes">${card('ny-strip',1)}<div class="four">${['bonito-crudo','seafood-pasta','tartare','octopus'].map(x=>card(x)).join('')}</div></section>
 <section id="recipes"><h2>Collections</h2>
-<div class="tiles" style="--n:${C.length+1}"><button aria-pressed="true" data-c="all"><img class="art" src="${ALL}.webp" alt=""><span><b>All recipes</b>${D.length} recipes</span></button>${C.map(([n,i,l],k)=>`<button aria-pressed="false" data-c="${k}">${fs.existsSync(path.join(root,i+'.webp'))?`<img class="art" src="${i}.webp" alt="">`:''}<span><b>${n}</b>${l.length} ${l.length==1?'recipe':'recipes'}</span></button>`).join('')}</div>
-<div id="shelf" aria-live="polite">${C.flatMap(c=>c[2].map(i=>by[i])).map(d=>card(d.id).replace('<a ',`<a data-in="${C.findIndex(c=>c[2].includes(d.id))}" `)).join('')}</div></section>
+<div class="tiles${C.length>7?' two':''}" style="--n:${C.length>7?Math.ceil((C.length+1)/2):C.length+1}"><button aria-pressed="true" data-c="all"><img class="art" src="${ALL}.webp" alt=""><span><b>All recipes</b>${D.length} recipes</span></button>${C.map(([n,i,l],k)=>`<button aria-pressed="false" data-c="${k}">${fs.existsSync(path.join(root,i+'.webp'))?`<img class="art" src="${i}.webp" alt="">`:''}<span><b>${n}</b>${l.length?`${l.length} ${l.length==1?'recipe':'recipes'}`:`${C[k][3].length} not cooked yet`}</span></button>`).join('')}</div>
+<div id="shelf" aria-live="polite">${C.flatMap(c=>c[2].map(i=>by[i])).map(d=>card(d.id).replace('<a ',`<a data-in="${C.findIndex(c=>c[2].includes(d.id))}" `)).join('')}</div><p class="none" id="bare" hidden></p></section>
 ${DRAFTS.length?`<section id="drafts"><div class="dh"><h2>Not cooked yet</h2><p>Recipes I’ve worked out but haven’t made. Every number is still a plan.</p></div>
 <div class="chips" role="group" aria-label="Choose a collection"><button aria-pressed="true" data-c="all">All recipes</button>${C.map(([n,,,l],k)=>l.length?`<button aria-pressed="false" data-c="${k}">${n}</button>`:'').join('')}</div>
 <div class="shelf" id="plans" aria-live="polite">${C.flatMap(c=>c[3].map(i=>DRAFTS.find(d=>d.id===i))).map(d=>(d.img?card(d.id):`<a class="dish" href="${d.id}.html"><span class="mk">${nt(d.title)}</span><span class="small">${d.count} ingredients, ${nb(d.time)}</span></a>`).replace('<a ',`<a data-in="${C.findIndex(c=>c[3].includes(d.id))}" `)).join('')}</div><p class="none" id="none" hidden></p></section>`:''}
@@ -103,7 +105,7 @@ ${DRAFTS.length?`<section id="drafts"><div class="dh"><h2>Not cooked yet</h2><p>
 </main>${foot}
 <script>{const all=q=>[...document.querySelectorAll(q)],names=${JSON.stringify(C.map(c=>c[0]))},press=(q,k)=>all(q).forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===k)),show=(q,k)=>all(q).filter(a=>!(a.hidden=k!=='all'&&a.dataset.in!==k)).length;
 const plans=k=>{const n=document.getElementById('none');if(!n)return;press('.chips button',k);const c=show('#plans a',k);n.hidden=!!c;n.textContent=c?'':'Nothing waiting in '+names[k]+'.'};
-const pick=k=>{press('.tiles button',k);show('#shelf a',k);plans(k)};
+const pick=k=>{press('.tiles button',k);const c=show('#shelf a',k),b=document.getElementById('bare');document.getElementById('shelf').hidden=!c;b.hidden=!!c;b.textContent=c?'':'Nothing cooked in '+names[k]+' yet. What I’ve planned is below.';plans(k)};
 all('.tiles button').forEach(b=>b.onclick=()=>pick(b.dataset.c));all('.chips button').forEach(b=>b.onclick=()=>plans(b.dataset.c));pick('all')}</script>
 </body></html>`);
 // ---------- kitchen tips ----------
