@@ -36,5 +36,5 @@ export const recipes=[
 ## What stays the same as the rest of the site
 
 - For serious home cooks, not food scientists. No tables of freezing point, sweetness or solids. Those belong in the full version. Say what each odd ingredient does in a few plain words.
-- Grams and °C. Never guess a number; write "not written down".
+- g and °C. The page converts to oz and °F by itself. Never guess a number; write "not written down".
 - Pastel drawing on toned paper, handwriting only for dish titles and picture labels. The labels name the main ingredients.

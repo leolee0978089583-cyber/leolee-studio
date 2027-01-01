@@ -7,7 +7,13 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&qu
 
 /* amounts follow the serving count */
 const f=x=>{const v=x*n/R.base;return v>=100?Math.round(v):v>=10?+(Math.round(v*2)/2).toFixed(1):+v.toFixed(1)};
-const fill=s=>s.replace(/\{([\d.]+)\}/g,(_,x)=>f(+x)).replace(/(\d)–(\d)/g,"$1\u2060–\u2060$2").replace(/(\d) (?=(g|min|s|h|cm|mm)\b|°C)/g,"$1\u00a0").replace(/\*(.+?)\*/g,"<b>$1</b>").replace(/\[(\d+)\|(.+?)\]([.,]?)/g,'<span class="nw"><button class="t" data-s="$1" data-l="$2" aria-label="Start a timer: $2">$2</button>$3</span>');
+/* units: recipes are written in g and °C. oz and °F are worked out from the exact grams, never from a rounded number. */
+let imp=false;try{imp=localStorage.getItem("units")=="oz"}catch{}
+const oz=x=>{const v=x/28.3495;return v>=100?Math.round(v):v>=2?+v.toFixed(1):+v.toFixed(2)};
+const degF=c=>{const v=c*1.8+32;return c>=105?Math.round(v/5)*5:Math.round(v)};
+const units=s=>!imp?s:s.replace(/([−-]?\d+(?:\.\d+)?)(?:(\u2060?–\u2060?)(\d+(?:\.\d+)?))?([ \u00a0])°C/g,(_,a,j,b,sp)=>{const t=degF(+a.replace("−","-"));return String(t).replace("-","−")+(b?j+degF(+b):"")+sp+"°F"})
+.replace(/(\d+(?:\.\d+)?)(?:(\u2060?–\u2060?| and )(\d+(?:\.\d+)?))?([ \u00a0])g\b/g,(m,a,j,b,sp)=>+(b||a)<1?m:oz(+a)+(b?j+oz(+b):"")+sp+"oz");
+const fill=s=>units(s.replace(/\{([\d.]+)\}(?=(?:–\{[\d.]+\})? g\b)/g,(_,x)=>imp?+(x*n/R.base).toFixed(3):f(+x)).replace(/\{([\d.]+)\}/g,(_,x)=>f(+x))).replace(/(\d)–(\d)/g,"$1\u2060–\u2060$2").replace(/(\d) (?=(g|oz|min|s|h|cm|mm)\b|°[CF])/g,"$1\u00a0").replace(/\*(.+?)\*/g,"<b>$1</b>").replace(/\[(\d+)\|(.+?)\]([.,]?)/g,'<span class="nw"><button class="t" data-s="$1" data-l="$2" aria-label="Start a timer: $2">$2</button>$3</span>');
 const list=s=>`<ul>${s.slice(1).map(b=>`<li>${fill(b)}</li>`).join("")}</ul>`;
 
 /* notes: kept in this browser only, until they are sent */
@@ -16,12 +22,12 @@ let notes={s:{},t:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)notes={...o,s:o.s||{},t:o.t||{}}}catch{}
 const save=()=>{notes.d??=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(notes))}catch{}};
 const has=()=>[...Object.values(notes.s),...Object.values(notes.t)].some(v=>v.trim());
-const F=[["taste","How it tasted"],["wrong","What went wrong"],["next","What to change next time"]];
+const F=[["taste","How it tasted","Too little, just right or too much: salt, acid, fat, sweet, bitter, savory, texture, fresh finish"],["wrong","What went wrong","Or any step that wasn’t clear"],["next","What to change next time",""]];
 
 /* Purpose, Tips and Note under each step title. Lines live in "N" in the page data: {"1":["purpose","tip"]} */
 const W=R.N||{},open={},wrote={};
 const noteName=k=>notes.s[flat[k][0]]?.trim()?"Your note":"Add a note";
-const extras=k=>{const w=W[k+1]||[],o=open[k];return `<div class="pt" data-p="${k}"><div class="lk">${["Purpose","Tips"].map((l,i)=>w[i]?`<button data-o="${i}" aria-expanded="${o===i}">${l}</button>`:"").join("")}<button data-o="note" aria-expanded="${!!wrote[k]}">${noteName(k)}</button></div>${o!=null?`<p class="slip">${fill(w[o])}</p>`:""}${wrote[k]?`<textarea data-note="${k}" rows="3" aria-label="Note for step ${k+1}, ${esc(flat[k][0])}" placeholder="What you did, or what you’d change">${esc(notes.s[flat[k][0]]||"")}</textarea>`:""}</div>`};
+const extras=k=>{const w=W[k+1]||[],o=open[k];return `<div class="pt" data-p="${k}"><div class="lk">${["Purpose","Tips"].map((l,i)=>w[i]?`<button data-o="${i}" aria-expanded="${o===i}">${l}</button>`:"").join("")}<button data-o="note" aria-expanded="${!!wrote[k]}">${noteName(k)}</button></div>${o!=null?`<p class="slip">${fill(w[o])}</p>`:""}${wrote[k]?`<textarea data-note="${k}" rows="3" aria-label="Note for step ${k+1}, ${esc(flat[k][0])}" placeholder="What you did, what wasn’t clear, or what you’d change">${esc(notes.s[flat[k][0]]||"")}</textarea>`:""}</div>`};
 const anyOpen=()=>Object.values(open).some(v=>v!=null)||Object.values(wrote).some(Boolean);
 const sync=()=>{const o=anyOpen();all(".all").forEach(b=>b.hidden=!o);row.classList.toggle("stick",o)};
 const redo=k=>{all(`.pt[data-p="${k}"]`).forEach(e=>e.outerHTML=extras(k));sync()};
@@ -30,11 +36,11 @@ for(const o of[open,wrote])for(const k in o)delete o[k];all(".pt").forEach(e=>e.
 if(keep&&top>0&&!$("dlg").open)scrollBy({top:box(keep).top-y,behavior:"instant"})};
 
 /* tasting notes and export */
-const tasting=()=>`<h2>Tasting notes</h2><p class="small">Write while you eat. Notes stay in this browser until you send them.</p>${F.map(([i,l])=>`<label>${l}<textarea data-f="${i}" rows="3">${esc(notes.t[i]||"")}</textarea></label>`).join("")}<div class="out"><button class="go" data-x="send">${navigator.share?"Send notes":"Email notes"}</button><button data-x="file">Download .md</button><button data-x="copy">Copy</button><button data-x="clear">Clear</button></div><p class="small say" role="status"></p>`;
+const tasting=()=>`<h2>Tasting notes</h2><p class="small">Write while you eat. Notes stay in this browser until you send them.</p>${F.map(([i,l,h])=>`<label>${l}<textarea data-f="${i}" rows="3" placeholder="${h}">${esc(notes.t[i]||"")}</textarea></label>`).join("")}<div class="out"><button class="go" data-x="send">${navigator.share?"Send notes":"Email notes"}</button><button data-x="file">Download .md</button><button data-x="copy">Copy</button><button data-x="clear">Clear</button></div><p class="small say" role="status"></p>`;
 const markdown=()=>{const day=new Date(notes.d||Date.now()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),known=flat.map(s=>s[0]);
 const steps=flat.map((s,i)=>notes.s[s[0]]?.trim()?`### ${i+1}. ${s[0]}\n\n${notes.s[s[0]].trim()}\n`:"").filter(Boolean),old=Object.keys(notes.s).filter(k=>!known.includes(k)&&notes.s[k].trim()).map(k=>`### ${k}\n\n${notes.s[k].trim()}\n`);
 const taste=F.filter(([i])=>notes.t[i]?.trim()).map(([i,l])=>`### ${l}\n\n${notes.t[i].trim()}\n`);
-return [`# ${dish}: cooking notes\n`,`- Date: ${day}\n- ${R.unit?`Makes: ${n} ${U()}`:`Servings: ${n}`}\n- Recipe: ${ver?ver+", ":""}${url}\n`,...(steps.length+old.length?["## Steps\n",...steps,...old]:[]),...(taste.length?["## Tasting\n",...taste]:[])].join("\n")};
+return [`# ${dish}: cooking notes\n`,`- Date: ${day}\n- ${R.unit?`Makes: ${n} ${U()}`:`Servings: ${n}`}\n- Recipe: ${ver?ver+", ":document.body.classList.contains("draft")?"first cook of a draft, ":""}${url}\n- Units on the page: ${imp?"oz and °F":"g and °C"}\n`,...(steps.length+old.length?["## Steps\n",...steps,...old]:[]),...(taste.length?["## Tasting\n",...taste]:[])].join("\n")};
 const fileName=()=>{const d=new Date(notes.d||Date.now()),p=x=>String(x).padStart(2,0);return `${slug}-notes-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.md`};
 const download=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([markdown()],{type:"text/markdown"}));a.download=fileName();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 const email=()=>{const m=(b)=>`mailto:?subject=${encodeURIComponent("Cooking notes: "+dish)}&body=${encodeURIComponent(b)}`;let u=m(markdown()),long=u.length>1900;if(long){download();u=m(`My notes on ${dish} are in the attached file, ${fileName()}.\n\nRecipe: ${url}`)}location.href=u;return long?`Too long for an email link, so I saved ${fileName()}. Attach it to the email.`:"If no email opened, use Download or Copy."};
@@ -60,14 +66,17 @@ const row=document.createElement("div"),hint=$("method").querySelector(".small")
 row.className="mrow";hint.replaceWith(row);row.append(hint);row.insertAdjacentHTML("beforeend",allBtn);
 $("steps").insertAdjacentHTML("afterend",`<div class="taste" id="tasting">${tasting()}</div>`);
 $("close").insertAdjacentHTML("beforebegin",allBtn);
-const draw=()=>{$("n").value=n;$("unit").textContent=U();$("less").disabled=n<2;$("more").disabled=n>11;let k=0;
+/* text that doesn't come from the page data, such as the safety line and the notes, converts too */
+const still=all(".warn,.sub,.story,#next-v dl,#next-v .lead,#ingredients>.small").map(e=>[e,e.innerHTML.replace(/&nbsp;/g,"\u00a0")]),pick=all("[data-u]");
+pick.forEach(b=>b.onclick=()=>{imp=b.dataset.u=="oz";try{localStorage.setItem("units",b.dataset.u)}catch{}draw()});
+const draw=()=>{still.forEach(([e,h])=>e.innerHTML=units(h));pick.forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.u=="oz")==imp)));$("n").value=n;$("unit").textContent=U();$("less").disabled=n<2;$("more").disabled=n>11;let k=0;
 all("[data-t]").forEach(e=>e.innerHTML=fill(e.dataset.t));
-$("steps").innerHTML=R.S.map(g=>`${g[0]?`<h3>${g[0]}</h3>`:""}<ol>${g.slice(1).map(s=>`<li data-k="${k}"><span class="no">${k+1}</span><div><h4>${s[0]}</h4>${extras(k++)}${list(s)}</div></li>`).join("")}</ol>`).join("");tick()};
+$("steps").innerHTML=R.S.map(g=>`${g[0]?`<h3>${g[0]}</h3>`:""}<ol>${g.slice(1).map(s=>`<li data-k="${k}"><span class="no">${k+1}</span><div><h4>${units(s[0])}</h4>${extras(k++)}${list(s)}</div></li>`).join("")}</ol>`).join("");tick()};
 $("less").onclick=()=>{if(n>1){n--;draw()}};$("more").onclick=()=>{if(n<12){n++;draw()}};
 const bar=document.querySelector("header"),edge=()=>bar.classList.toggle("on",scrollY>4);addEventListener("scroll",edge,{passive:true});edge();
 
 /* cook mode: every step, then the tasting notes */
-const show=()=>{const s=flat[at],o=$("one");$("pos").textContent=s?`Step ${at+1} of ${flat.length}, for ${n}${R.unit?" "+U():""}`:"Last thing";o.dataset.k=at;o.classList.toggle("taste",!s);o.innerHTML=s?`<h2>${s[0]}</h2>${extras(at)}${list(s)}`:tasting();o.scrollTop=0;$("prev").disabled=!at;$("next").textContent=!s?"Done":at==flat.length-1?"Taste it":"Next step";sync();tick()};
+const show=()=>{const s=flat[at],o=$("one");$("pos").textContent=s?`Step ${at+1} of ${flat.length}, for ${n}${R.unit?" "+U():""}`:"Last thing";o.dataset.k=at;o.classList.toggle("taste",!s);o.innerHTML=s?`<h2>${units(s[0])}</h2>${extras(at)}${list(s)}`:tasting();o.scrollTop=0;$("prev").disabled=!at;$("next").textContent=!s?"Done":at==flat.length-1?"Taste it":"Next step";sync();tick()};
 const go=d=>{if(at+d>flat.length){at=0;$("dlg").close();return}at=Math.max(0,at+d);show()};
 $("start").onclick=async()=>{show();$("dlg").showModal();$("one").after($("tray"));$("dlg").append($("say"));$("next").focus();try{lock=await navigator.wakeLock.request("screen")}catch{}};
 $("close").onclick=()=>$("dlg").close();$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);

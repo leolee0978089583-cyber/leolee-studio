@@ -41,7 +41,7 @@ const head=(title,desc,page,og)=>`<!DOCTYPE html>
 <title>${title}</title>
 ${preview?'':`<meta name="description" content="${att(desc)}"><link rel="canonical" href="${SITE+page}"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:title" content="${title}"><meta property="og:description" content="${att(desc)}">${og?`<meta property="og:image" content="${SITE}og-${og}.jpg">`:''}<meta property="og:url" content="${SITE+page}"><meta property="og:type" content="website"><meta name="twitter:card" content="${og?'summary_large_image':'summary'}">
 `}<link rel="stylesheet" href="${ver('site.css')}"></head>`;
-const foot=`<footer><div class="w"><a class="mk" href="index.html">Leo Lee</a><span>Grams and °C throughout. leolee.studio</span></div></footer>`;
+const foot=`<footer><div class="w"><a class="mk" href="index.html">Leo Lee</a><span>g and °C, or switch to oz and °F. leolee.studio</span></div></footer>`;
 const write=(f,t)=>fs.writeFileSync(path.join(out,f),t);
 
 // ---------- recipe pages: one layout for cooked dishes and drafts ----------
@@ -55,8 +55,8 @@ write(d.id+'.html',head(d.title+(d.draft?' (not cooked yet)':'')+', Leo Lee',d.s
 <button class="go" id="start">Start cooking</button></div>${d.img?`
 <figure><svg class="art" viewBox="${(d.vb||[0,0,d.iw,d.ih]).join(' ')}" role="img" aria-label="Pastel sketch: ${d.alt}"><image href="${d.img}" width="${d.iw}" height="${d.ih}"/>${d.raw||(d.L||[]).map(lab).join('')}</svg>${d.draft?`<figcaption class="small">${d.cap||'Drawn from the recipe. I haven’t made it yet.'}</figcaption>`:d.yours?(d.cap?`<figcaption class="small">${d.cap}</figcaption>`:''):`<figcaption class="small">Drawn from the recipe. No photo of this one yet.</figcaption>`}</figure>`:''}</section>
 <div class="w cook">${d.warn?`<p class="warn">${nb(d.warn)}</p>`:''}
-<section id="ingredients"><h2>Ingredients</h2><div class="srv"${d.fixed?' style="display:none"':''}><button id="less" aria-label="Fewer servings">−</button><output id="n">${d.base}</output><button id="more" aria-label="More servings">+</button><span id="unit">${d.unit?d.unit[d.base>1?1:0]:'servings'}</span></div>
-<p class="small"${d.fixed?' style="margin-top:10px"':''}>${d.draft?'A plan, not a tested recipe. ':''}${d.fixed?'':`Every gram rescales, in the method too. Times are for ${['','one','two','three','four','five','six'][d.base]}${d.unit?' '+d.unit[d.base>1?1:0]:''}.`}${d.note?(d.fixed?'':' ')+nb(d.note):''}</p><div id="ing"></div></section>
+<section id="ingredients"><div class="ih"><h2>Ingredients</h2><div class="un" role="group" aria-label="Units"><button data-u="g" aria-pressed="true">g, °C</button><button data-u="oz" aria-pressed="false">oz, °F</button></div></div><div class="srv"${d.fixed?' style="display:none"':''}><button id="less" aria-label="Fewer servings">−</button><output id="n">${d.base}</output><button id="more" aria-label="More servings">+</button><span id="unit">${d.unit?d.unit[d.base>1?1:0]:'servings'}</span></div>
+<p class="small"${d.fixed?' style="margin-top:10px"':''}>${d.draft?'A plan, not a tested recipe. ':''}${d.fixed?'':`Every amount rescales, in the method too. Times are for ${['','one','two','three','four','five','six'][d.base]}${d.unit?' '+d.unit[d.base>1?1:0]:''}.`}${d.note?(d.fixed?'':' ')+nb(d.note):''}</p><div id="ing"></div></section>
 <section id="method"><h2>Method</h2><p class="small" style="margin-top:10px">Tap a time to start a timer.</p><div id="steps"></div></section></div>
 <section class="w"><div class="story">${d.story.map(([a,b])=>`<div><h2>${a}</h2><p>${nb(b)}</p></div>`).join('')}</div></section>
 <section id="next-v"><div class="w"><div><h2>${d.draft?'What to watch in v1':`Comments for ${nv}`}</h2><p class="lead">${d.lead||'Nothing here has been cooked yet. These are the first things I’d check.'}</p>${d.photo?`<figure><img src="strip.jpg" width="1512" height="1400" alt="Photo of v1 on the plate"><figcaption>v1 on the plate</figcaption></figure>`:''}</div>

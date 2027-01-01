@@ -25,6 +25,7 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 - **Steps** are `["Short title","one bullet","another bullet"]`. Always bullets, never a paragraph. One action per bullet.
 - `{12}` rescales with servings, in the method too. `*text*` is bold. `[600|10 min]` is a timer in seconds.
 - A range gets its lower number as the timer: `[480|8–10 min]`.
+- Write every weight as `g` and every temperature as `°C`, with a space before the unit. The g, °C / oz, °F switch on the page converts them everywhere: ingredients, steps, Purpose and Tips, safety line, next time. Anything under 1 g stays in g. cm, L and minutes don't change. Always write the unit: "stop at 74" can't be converted, "stop at 74 °C" can.
 - `unit:['loaf','loaves']` replaces "servings". `fixed:1` hides the servings buttons when a recipe can't be rescaled.
 - `N` holds the Purpose and Tips lines by step number: `N:{1:['purpose','tip'],4:['purpose only'],9:[null,'tip only']}`. One short sentence each. No real reason or risk, no line.
 - Two steps in one recipe can't share a title, because notes are saved under it.
@@ -40,8 +41,10 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 
 **Plate labels** sit on the paper, never on the plate. `vb:[x,y,width,height]` adds paper around the picture, for example `vb:[-140,-40,1800,1260]`. Each label in `L` is `['word',x,y,tilt, arrow start x,y, arrow tip x,y]`. Add `'end'` when x is the right edge of the word, then `[x,y]` to bend the arrow yourself. Copy the NY strip.
 
-**Check the pages:** `python3 _source/check.py .` or, for one page, `python3 _source/check.py . ny-strip`. It opens them at four sizes and tests labels, links, notes, timers and the notes file. Needs Python with playwright, and Chrome.
+**Check the pages:** `python3 _source/check.py .` or, for one page, `python3 _source/check.py . ny-strip`. It opens them at four sizes and tests labels, links, notes, timers, the units switch and the notes file. Needs Python with playwright, and Chrome.
 
 **Before pushing:** `git pull` first, look at the preview on a phone and a computer, and get Leo's yes. Pushing to `main` puts it live in about a minute. Never delete `CNAME`; it connects the domain. Everything in this folder is public, so no photos, addresses or private notes.
 
-The drawing scripts need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.
+**Notes file:** readers write notes on each step and at the end, then send or download a .md file. It holds the dish, version, date, servings, units and every note. That file is how a cook gets into the dish sheet.
+
+In `painter/`, `scenes4.py` and `scenes3.py` draw plates with no photo, and `photos2.py` traces the soup and the matcha from photos. The other scripts are the shared pastel tools. They need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.

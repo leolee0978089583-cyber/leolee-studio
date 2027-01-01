@@ -1,6 +1,6 @@
 """Checks recipe pages in Chrome. Usage: python3 _source/check.py SITE_FOLDER [page ...]   (no page = every recipe page)
 Needs Python playwright and Chrome. Set CHROME if it isn't at /usr/bin/google-chrome. Screenshots go to /tmp/recipe-check."""
-import asyncio,glob,os,subprocess,sys
+import re,asyncio,glob,os,subprocess,sys
 from playwright.async_api import async_playwright
 SITE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else ".");OUT="/tmp/recipe-check/";os.makedirs(OUT,exist_ok=True)
 pages=sys.argv[2:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(SITE+"/*.html") if 'id="data"' in open(f,encoding="utf-8").read())
@@ -25,6 +25,7 @@ async def main():
         if await pg.locator("#steps .pt").count()==0:ok("Purpose, Tips and notes",False,"missing");await cx.close();continue
         await pg.locator('#steps [data-o="note"]').first.click();await pg.keyboard.type("test note");ok("collapse all shows",await pg.locator(".mrow .all").is_visible());await pg.locator(".mrow .all").click();ok("collapse all works",await pg.locator("#steps textarea,.slip").count()==0)
         await pg.reload();ok("note kept after reload",await pg.locator('#steps [data-o="note"]').first.inner_text()=="Your note")
+        txt="document.querySelector('main').textContent";was=await pg.evaluate(txt);await pg.click('[data-u="oz"]');now=await pg.evaluate(txt);left=[m.group(0) for m in re.finditer(r"([\d.]+)[ \u00a0]g\b",now) if float(m.group(1))>=1];ok("oz and °F",not left and "°C" not in now.replace("g, °C",""),left[:4]);await pg.click('[data-u="g"]');ok("back to g and °C",await pg.evaluate(txt)==was)
         await pg.click("#start");steps=await pg.evaluate("JSON.parse(document.getElementById('data').textContent).S.flatMap(g=>g.slice(1)).length");timed=False
         for s in range(steps):
           for o in("0","1"):
