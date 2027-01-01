@@ -45,8 +45,26 @@ async def home(pg):
     for b in await pg.locator(".tiles button").all():
         t=" ".join((await b.inner_text()).split());m=int(re.search(r"(\d+) (?:recipes?|not cooked yet)$",t).group(1));await b.click();s,d=await see("#shelf a"),await see("#plans a")
         ok("tile "+t,(d==m and s==0 and await pg.locator("#bare").is_visible()) if t.endswith("not cooked yet") else s==m,(s,d));ok("drafts for "+t,(d>0)!=(await pg.locator("#none").is_visible()),d)
-    for b in await pg.locator(".chips button").all():
+    for b in await pg.locator("#pc button").all():
         t=await b.inner_text();await b.click();ok("button "+t,await see("#plans a")>0)
+    await search(pg)
+# The search: every dish is found by its name, every shortcut finds something, nonsense says so, and Clear brings everything back.
+async def search(pg):
+    see=lambda:pg.evaluate('()=>[...document.querySelectorAll("#shelf a,#plans a")].filter(a=>a.offsetParent).map(a=>a.getAttribute("href").replace(".html",""))')
+    names=await pg.evaluate('()=>[...document.querySelectorAll("#shelf a,#plans a")].map(a=>[a.getAttribute("href").replace(".html",""),a.querySelector(".mk").textContent])')
+    miss=[]
+    for k,n in names:
+        await pg.fill("#q",n)
+        if k not in await see():miss.append(n)
+    ok("search by name",not miss,miss[:4])
+    for b in await pg.locator("#tries button").all():
+        t=await b.inner_text();await b.click();n=await see();ok("shortcut "+t,n and (await pg.locator("#found").inner_text()).startswith(f"{len(n)} recipe"),n)
+    for q,want in(("prawns","seafood-pasta"),("brulee","creme-brulee"),("green onion","sake-clam-soup"),("TOMATOES","pizzetta"),("samon","salmon-ochazuke"),("soup","golden-soup")):
+        await pg.fill("#q",q);ok("search "+q,want in await see())
+    await pg.fill("#q","qzxv");ok("nothing found says so",not await see() and "Nothing for" in await pg.locator("#found").inner_text())
+    for q in("nut free","gluten free","vegetarian","vegan"):await pg.fill("#q",q);ok("no promise about "+q,not await see(),await see())
+    ok("no sideways scroll in search",await pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+    await pg.click("#clear");ok("clear",len(await see())==len(names) and await pg.locator(".tiles").is_visible() and await pg.locator(".why").count()==0 and await pg.locator("#h-rec").is_visible())
 async def tips(pg):
     await links(pg)
     bad=await pg.evaluate('()=>[...document.querySelectorAll(".tg")].flatMap(g=>{const t=[...g.querySelectorAll("dl>div")];return(t.length&&g.querySelector("h2").textContent.trim()?[]:["empty group"]).concat(t.filter(d=>!d.querySelector("dt")?.textContent.trim()||!d.querySelector("dd")?.textContent.trim()).map(d=>d.textContent||"blank tip"))})');n=await pg.locator(".tg dt").count()

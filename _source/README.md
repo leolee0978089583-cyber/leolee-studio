@@ -15,7 +15,8 @@ Run it from the main folder. Needs Node 18 or newer, nothing else.
 | `drafts/drafts.mjs` | Recipes not cooked yet | R&D Kitchen project |
 | `frozen/recipes.mjs`, `frozen/drafts.mjs` | Frozen desserts, made and not made yet | Gelato Studio project |
 | `tips.mjs` | The Kitchen tips page | R&D Kitchen project |
-| `build.mjs`, `../site.css`, `../recipe.js` | Page design, shared by everything | R&D Kitchen project |
+| `search.mjs` | Style words, other names for ingredients, and the shortcuts under the search box | R&D Kitchen project |
+| `build.mjs`, `../site.css`, `../recipe.js`, `../search.js` | Page design, shared by everything | R&D Kitchen project |
 | `painter/` | The scripts that draw the plates | shared |
 | `og.py` | Makes the picture for shared links | shared |
 
@@ -36,6 +37,8 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 **Add a draft:** copy one in `drafts/drafts.mjs`, set `draft:'31 December 2026'`, and rebuild. A picture is optional: put `dish-id.webp` in the main folder and the page shows it. When every draft has a picture, the homepage list turns into picture cards.
 
 **Collections:** the list `C` in `build.mjs` holds each collection's cooked dishes and its drafts. Every dish has to be in one, or the build stops. The tiles on the homepage filter both lists. A collection with no cooked dish yet still gets a tile, which counts its drafts, as long as the picture named for it exists. From eight collections on, the tiles sit in two rows on a computer.
+
+**Search:** titles, collections and ingredient names are searched by themselves. Every new dish also needs one line of style words in `search.mjs` (Japanese, soup, sous vide), or the build stops. Never add a diet or an allergen there, because people could rely on it.
 
 **Cooked it:** move the object to `recipes/recipes.mjs`, swap `draft` for `ver:'v1'`, `cooked` and `times:1`, and move its id from the drafts to the cooked dishes of its collection in `build.mjs`. The page keeps its address. A cooked dish needs its picture.
 

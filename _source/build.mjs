@@ -6,6 +6,7 @@ import {drafts} from './drafts/drafts.mjs';
 import {recipes as frozen} from './frozen/recipes.mjs';
 import {drafts as frozenDrafts} from './frozen/drafts.mjs';
 import {tips,credit} from './tips.mjs';
+import {tags,also,skip,tries,proper} from './search.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.join(here,'..');
 const pv=process.argv.indexOf('--preview'),preview=pv>0,out=preview?path.resolve(process.argv[pv+1]):root;
 fs.mkdirSync(out,{recursive:true});
@@ -13,10 +14,11 @@ const D=[...recipes,...frozen],DRAFTS=[...drafts,...frozenDrafts.map(d=>({...d,k
 
 // A collection with nothing cooked yet still gets a tile. It counts its drafts instead. From eight collections on, the tiles go in two rows.
 // The collections on the homepage: name, the dish whose picture stands for it, the cooked dishes in it, and the drafts in it.
-const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus','akadashi-bordelaise'],['goat-cheese-danbing','octopus-terrine','maitake-akadashi']],
+const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus'],['goat-cheese-danbing','octopus-terrine']],
+['Soups','golden-soup',['golden-soup','akadashi-bordelaise'],['maitake-akadashi','sake-clam-soup']],
 ['Beef','ny-strip',['ny-strip','beurre-blanc','tartare','donburi'],['reverse-sear-ribeye','beef-wellington','wagyu-two-ways','beef-tendon-oden']],
-['Seafood','bonito-crudo',['bonito-crudo','miso-black-cod'],['rockfish-mosaic','coconut-curry-salmon','sake-clam-soup','king-salmon-confit','salmon-ochazuke','koji-calamari']],
-['Chicken','golden-soup',['golden-soup','fried-chicken'],[]],
+['Seafood','bonito-crudo',['bonito-crudo','miso-black-cod'],['rockfish-mosaic','coconut-curry-salmon','king-salmon-confit','salmon-ochazuke','koji-calamari']],
+['Chicken','fried-chicken',['fried-chicken'],[]],
 ['Pasta and rice','seafood-pasta',['seafood-pasta'],['squash-pasta','mushroom-risotto']],
 ['Drinks','matcha-latte',['matcha-latte','sicilian-coffee'],['mulled-zinfandel']],
 ['Sweets','creme-brulee',['creme-brulee','rice-pudding'],['toasted-rice-pudding','brown-butter-banana-bread','piped-butter-cookies','apple-oatmeal-cookies']],
@@ -87,27 +89,35 @@ write(d.id+'.html',head(d.title+(d.draft?' (not cooked yet)':'')+', Leo Lee',pla
 </body></html>`)}
 
 // ---------- homepage ----------
+// The search list: title, collection and style, then every ingredient with its other names. Frozen desserts get "frozen dessert" if they have no line of their own.
+const IDX=Object.fromEntries([...D,...DRAFTS].map(d=>{const c=C.find(c=>c[2].includes(d.id)||c[3].includes(d.id))[0],s=tags[d.id]||(c==='Frozen'?'frozen dessert gelato sorbet':'');if(!s)throw Error('No search tags: '+d.id);
+ const m=mins(d.time),quick=m&&m<=30&&!/plus|waiting|known|h\b/.test(d.time)?' 30 min less quick fast easy':'',i=[...new Set(d.I.flatMap(g=>g.slice(1)).map(([a])=>a.replace(/<[^>]+>/g,'').replace(/\s*\([^)]*\)/g,'').split(',')[0].trim()))].filter(a=>!skip.test(a));
+ return[d.id,{t:d.title,s:c+' '+s+quick,i:i.map(a=>{const x=also.filter(([re])=>re.test(a.toLowerCase())).map(z=>z[1]).join(' ');const n=proper.test(a)?a:a[0].toLowerCase()+a.slice(1);return x?[n,x]:[n]})}]}));
+for(const w of tries){const l=w.toLowerCase().replace(' or','').split(' ');if(!Object.values(IDX).some(r=>l.every(x=>JSON.stringify(r).toLowerCase().includes(x))))throw Error('This search shortcut finds nothing: '+w)}
 // The tiles at the top filter both lists. The chips under "Not cooked yet" only filter that one.
 const W=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'],num=n=>{const s=W[n]||String(n);return s[0].toUpperCase()+s.slice(1)};
 const card=(id,big)=>{const d=by[id]||DRAFTS.find(x=>x.id===id);return `<a class="dish${big?' big':''}" href="${id}.html"><img class="art" src="${d.img}" width="${d.iw}" height="${d.ih}" alt="Pastel sketch: ${d.alt}"><span class="mk">${nt(d.title)}</span><span class="small">${d.count} ingredients, ${nb(d.time)}</span></a>`};
 write('index.html',head('Leo Lee, recipes',num(D.length)+' dishes I’ve cooked at home, weighed to the gram, with notes on what I’d change next time.','','ny-strip')+`
 <body>
-<header class="w"><a class="mk" href="#top" id="top">Leo Lee</a><nav><a href="#recipes">Recipes</a>${DRAFTS.length?'<a href="#drafts">Not cooked yet</a>':''}<a href="tips.html">Tips</a><a href="#about">About</a></nav></header>
+<header class="w"><a class="mk" href="#top" id="top">Leo Lee</a><nav><a href="#recipes">Recipes</a>${DRAFTS.length?'<a href="#drafts">Not cooked yet</a>':''}<a href="tips.html">Tips</a><a href="#about">About</a><a href="#find" id="go-search" aria-label="Search"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a></nav></header>
 <main class="w">
 <h1 style="position:absolute;clip-path:inset(50%)">Leo Lee’s recipes</h1>
 <section class="top" aria-label="Recent dishes">${card('ny-strip',1)}<div class="four">${['bonito-crudo','seafood-pasta','tartare','octopus'].map(x=>card(x)).join('')}</div></section>
-<section id="recipes"><h2>Collections</h2>
+<section id="find"><form role="search"><label for="q">Search by ingredient or style</label><div class="sb"><input id="q" type="search" placeholder="squid, miso, Italian" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button type="button" id="clear" hidden>Clear</button></div></form>
+<div class="chips" id="tries" role="group" aria-label="Try a style">${tries.map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('')}</div><p id="found" role="status"></p></section>
+<section id="recipes"><h2 id="h-rec">Collections</h2>
 <div class="tiles${C.length>7?' two':''}" style="--n:${C.length>7?Math.ceil((C.length+1)/2):C.length+1}"><button aria-pressed="true" data-c="all"><img class="art" src="${ALL}.webp" alt=""><span><b>All recipes</b>${D.length} recipes</span></button>${C.map(([n,i,l],k)=>`<button aria-pressed="false" data-c="${k}">${fs.existsSync(path.join(root,i+'.webp'))?`<img class="art" src="${i}.webp" alt="">`:''}<span><b>${n}</b>${l.length?`${l.length} ${l.length==1?'recipe':'recipes'}`:`${C[k][3].length} not cooked yet`}</span></button>`).join('')}</div>
 <div id="shelf" aria-live="polite">${C.flatMap(c=>c[2].map(i=>by[i])).map(d=>card(d.id).replace('<a ',`<a data-in="${C.findIndex(c=>c[2].includes(d.id))}" `)).join('')}</div><p class="none" id="bare" hidden></p></section>
 ${DRAFTS.length?`<section id="drafts"><div class="dh"><h2>Not cooked yet</h2><p>Recipes I’ve worked out but haven’t made. Every number is still a plan.</p></div>
-<div class="chips" role="group" aria-label="Choose a collection"><button aria-pressed="true" data-c="all">All recipes</button>${C.map(([n,,,l],k)=>l.length?`<button aria-pressed="false" data-c="${k}">${n}</button>`:'').join('')}</div>
+<div class="chips" id="pc" role="group" aria-label="Choose a collection"><button aria-pressed="true" data-c="all">All recipes</button>${C.map(([n,,,l],k)=>l.length?`<button aria-pressed="false" data-c="${k}">${n}</button>`:'').join('')}</div>
 <div class="shelf" id="plans" aria-live="polite">${C.flatMap(c=>c[3].map(i=>DRAFTS.find(d=>d.id===i))).map(d=>(d.img?card(d.id):`<a class="dish" href="${d.id}.html"><span class="mk">${nt(d.title)}</span><span class="small">${d.count} ingredients, ${nb(d.time)}</span></a>`).replace('<a ',`<a data-in="${C.findIndex(c=>c[3].includes(d.id))}" `)).join('')}</div><p class="none" id="none" hidden></p></section>`:''}
 <section class="about" id="about"><h2>About</h2><div><p>I’m Leo. I cook at home, and I weigh everything, down to the salt.</p><p>${DRAFTS.length?'Everything in the collections is something I’ve cooked. What went wrong is written at the bottom of each page, along with what I’d change next time. What I haven’t made yet has its own list.':'A recipe only goes up here once I’ve cooked it. What went wrong is written at the bottom of each page, along with what I’d change next time.'}</p></div></section>
 </main>${foot}
 <script>{const all=q=>[...document.querySelectorAll(q)],names=${JSON.stringify(C.map(c=>c[0]))},press=(q,k)=>all(q).forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===k)),show=(q,k)=>all(q).filter(a=>!(a.hidden=k!=='all'&&a.dataset.in!==k)).length;
-const plans=k=>{const n=document.getElementById('none');if(!n)return;press('.chips button',k);const c=show('#plans a',k);n.hidden=!!c;n.textContent=c?'':'Nothing waiting in '+names[k]+'.'};
+const plans=k=>{const n=document.getElementById('none');if(!n)return;press('#pc button',k);const c=show('#plans a',k);n.hidden=!!c;n.textContent=c?'':'Nothing waiting in '+names[k]+'.'};
 const pick=k=>{press('.tiles button',k);const c=show('#shelf a',k),b=document.getElementById('bare');document.getElementById('shelf').hidden=!c;b.hidden=!!c;b.textContent=c?'':'Nothing cooked in '+names[k]+' yet. What I’ve planned is below.';plans(k)};
-all('.tiles button').forEach(b=>b.onclick=()=>pick(b.dataset.c));all('.chips button').forEach(b=>b.onclick=()=>plans(b.dataset.c));pick('all')}</script>
+all('.tiles button').forEach(b=>b.onclick=()=>pick(b.dataset.c));all('#pc button').forEach(b=>b.onclick=()=>plans(b.dataset.c));window.pick=pick;pick('all')}</script>
+<script type="application/json" id="idx">${JSON.stringify(IDX).replace(/</g,'\\u003c')}</script><script src="${ver('search.js')}"></script>
 </body></html>`);
 // ---------- kitchen tips ----------
 write('tips.html',head('Kitchen tips, Leo Lee','Small things that save time, or save a dish.','tips.html','donburi')+`
@@ -123,5 +133,5 @@ ${tips.map(([g,...l])=>`<section class="tg"><h2>${g}</h2><dl>${l.map(([a,b])=>`<
 if(!preview){const pages=['','tips.html',...D.map(d=>d.id+'.html'),...DRAFTS.map(d=>d.id+'.html')];
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p=>`<url><loc>${SITE+p}</loc></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`)}
-if(preview)for(const f of ['site.css','recipe.js','marker.woff2','hanken.woff2','paper.jpg','strip.jpg',...[...D,...DRAFTS].filter(d=>d.img).map(d=>d.img)])fs.copyFileSync(path.join(root,f),path.join(out,f));
+if(preview)for(const f of ['site.css','recipe.js','search.js','marker.woff2','hanken.woff2','paper.jpg','strip.jpg',...[...D,...DRAFTS].filter(d=>d.img).map(d=>d.img)])fs.copyFileSync(path.join(root,f),path.join(out,f));
 console.log(`${D.length} cooked (${frozen.length} frozen), ${DRAFTS.length} drafts -> ${out}`);
