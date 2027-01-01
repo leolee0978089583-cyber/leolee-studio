@@ -15,12 +15,12 @@ const D=[...recipes,...frozen],DRAFTS=[...drafts,...frozenDrafts.map(d=>({...d,k
 // The collections on the homepage: name, the dish whose picture stands for it, the cooked dishes in it, and the drafts in it.
 const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus','akadashi-bordelaise'],['goat-cheese-danbing','octopus-terrine']],
 ['Beef','ny-strip',['ny-strip','beurre-blanc','tartare','donburi'],['reverse-sear-ribeye','beef-wellington','wagyu-two-ways','beef-tendon-oden']],
-['Seafood','bonito-crudo',['bonito-crudo','miso-black-cod'],['king-salmon-confit','salmon-ochazuke','koji-calamari']],
+['Seafood','bonito-crudo',['bonito-crudo','miso-black-cod'],['rockfish-mosaic','coconut-curry-salmon','sake-clam-soup','king-salmon-confit','salmon-ochazuke','koji-calamari']],
 ['Chicken','golden-soup',['golden-soup','fried-chicken'],[]],
 ['Pasta and rice','seafood-pasta',['seafood-pasta'],['squash-pasta','mushroom-risotto']],
 ['Drinks','matcha-latte',['matcha-latte','sicilian-coffee'],['mulled-zinfandel']],
 ['Sweets','creme-brulee',['creme-brulee','rice-pudding'],['brown-butter-banana-bread','piped-butter-cookies','apple-oatmeal-cookies']],
-['Garnishes','basil-oil',['basil-oil','garlic-chips','raspberry-gel','pickled-shallot'],['ginger-scallion-dip','pickled-lemon']],
+['Garnishes','basil-oil',['basil-oil','garlic-chips','raspberry-gel','pickled-shallot'],['ginger-scallion-dip','pickled-lemon','pickled-kumquat','tomato-oil']],
 ['Sauces and stocks','veal-stock',[],['veal-stock','roast-chicken-stock','blended-consomme','ice-filtered-consomme','peppercorn-sauce','red-wine-sauce']]];
 if(frozen.length||frozenDrafts.length)C.push(['Frozen',(frozen[0]||frozenDrafts[0]).id,frozen.map(d=>d.id),frozenDrafts.map(d=>d.id)]);
 const ALL='donburi'; // the picture on the "All recipes" tile

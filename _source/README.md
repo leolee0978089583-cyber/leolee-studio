@@ -59,4 +59,4 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 
 **Notes file:** readers write notes on each step and at the end, then send or download a .md file. It holds the dish, version, date, servings, units and every note. That file is how a cook gets into the dish sheet.
 
-In `painter/`, `scenes7.py`, `scenes6.py`, `scenes5.py`, `scenes4.py` and `scenes3.py` draw plates with no photo, and `photos2.py` traces the soup and the matcha from photos. The other scripts are the shared pastel tools. They need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.
+In `painter/`, `scenes8.py`, `scenes7.py`, `scenes6.py`, `scenes5.py`, `scenes4.py` and `scenes3.py` draw plates with no photo, and `photos2.py` traces the soup and the matcha from photos. The other scripts are the shared pastel tools. They need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.
