@@ -1,5 +1,7 @@
 // The Kitchen tips page. [group, [tip, one or two short sentences], ...]. Plain words, no numbers that need converting.
 // Every tip has been checked against the kitchen rules and for food safety. Leo reads new ones before they go live.
+// Where the list started. It shows at the bottom of the page.
+export const credit='Some of these started with <a href="https://youtu.be/sK-4930SVrQ">this video</a>. The rest come from my own cooking.';
 export const tips=[
 ['Before you cook',
  ['Freeze the ginger, then grate it','It turns to fine snow, with no strings. Put the rest back in the freezer.'],

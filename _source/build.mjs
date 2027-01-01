@@ -5,7 +5,7 @@ import {recipes} from './recipes/recipes.mjs';
 import {drafts} from './drafts/drafts.mjs';
 import {recipes as frozen} from './frozen/recipes.mjs';
 import {drafts as frozenDrafts} from './frozen/drafts.mjs';
-import {tips} from './tips.mjs';
+import {tips,credit} from './tips.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.join(here,'..');
 const pv=process.argv.indexOf('--preview'),preview=pv>0,out=preview?path.resolve(process.argv[pv+1]):root;
 fs.mkdirSync(out,{recursive:true});
@@ -112,6 +112,7 @@ write('tips.html',head('Kitchen tips, Leo Lee','Small things that save time, or 
 <header class="w"><a class="mk" href="index.html">Leo Lee</a><nav><a href="index.html#recipes">Recipes</a><a href="index.html#drafts">Not cooked yet</a><a href="tips.html" aria-current="page">Tips</a></nav></header>
 <main class="w"><div class="th"><h1>Kitchen tips</h1><p>Small things that save time, or save a dish.</p></div>
 ${tips.map(([g,...l])=>`<section class="tg"><h2>${g}</h2><dl>${l.map(([a,b])=>`<div><dt>${a}</dt><dd>${nb(b)}</dd></div>`).join('')}</dl></section>`).join('')}
+<p class="small credit">${credit}</p>
 </main>${foot}
 </body></html>`);
 
