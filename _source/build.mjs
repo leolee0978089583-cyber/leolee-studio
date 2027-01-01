@@ -1,6 +1,6 @@
 // Builds leolee.studio. From the repository's main folder:  node _source/build.mjs
 // Writes the pages there. To look first:  node _source/build.mjs --preview <folder>
-import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
+import fs from 'fs';import path from 'path';import {createHash} from 'crypto';import {fileURLToPath} from 'url';
 import {recipes} from './recipes/recipes.mjs';
 import {drafts} from './drafts/drafts.mjs';
 import {recipes as frozen} from './frozen/recipes.mjs';
@@ -23,19 +23,24 @@ const webp=f=>{const b=fs.readFileSync(f),t=b.toString('latin1',12,16);
 for(const d of [...D,...DRAFTS]){const f=path.join(root,d.id+'.webp');if(d.draft&&!fs.existsSync(f))continue;d.img=d.id+'.webp';const[w,h]=webp(f);d.iw=1500;d.ih=Math.round(1500*h/w)}
 const ids=D.map(d=>d.id);{const all=[...D,...DRAFTS].map(d=>d.id);if(new Set(all).size<all.length)throw Error('Two dishes share an id')}
 for(const d of DRAFTS)if(isNaN(new Date(d.draft)))throw Error('No draft date: '+d.id);
+// Notes are saved under the step title, and N is counted by step number.
+for(const d of [...D,...DRAFTS]){const t=d.S.flatMap(g=>g.slice(1)).map(x=>x[0]);if(new Set(t).size<t.length)throw Error('Two steps share a title: '+d.id);for(const k in d.N||{})if(!t[k-1])throw Error(`No step ${k} in ${d.id}`)}
 for(const c of C)for(const i of c[2])if(!ids.includes(i))throw Error('Unknown dish in '+c[0]+': '+i);
 
 const by=Object.fromEntries(D.map(d=>[d.id,d]));
 const nb=s=>s.replace(/(\d)–(\d)/g,'$1\u2060–\u2060$2').replace(/(\d) (?=(g|min|s|h|cm|mm)\b|°C)/g,'$1\u00a0');
 const nt=t=>t.split(' ').length<4?t:t.replace(/ (\S+)$/,'\u00a0$1');
-const lab=([t,x,y,r,x1,y1,x2,y2])=>{const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),mx=(x1+x2)/2-Math.sin(a)*L*.16,my=(y1+y2)/2+Math.cos(a)*L*.16,b=Math.atan2(y2-my,x2-mx),p=(d)=>`${(x2-30*Math.cos(b+d)).toFixed(0)} ${(y2-30*Math.sin(b+d)).toFixed(0)}`;return `<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})">${t}</text><path d="M${x1} ${y1}Q${mx.toFixed(0)} ${my.toFixed(0)} ${x2} ${y2}M${p(.55)}L${x2} ${y2}L${p(-.55)}"/>`};
+// A label: text, x, y, tilt, arrow start x y, arrow tip x y. Optional: 'end' when x is the right edge of the word, and [x,y] to bend the arrow yourself.
+const lab=([t,x,y,r,x1,y1,x2,y2,end,q])=>{const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),[mx,my]=q||[(x1+x2)/2-Math.sin(a)*L*.16,(y1+y2)/2+Math.cos(a)*L*.16],b=Math.atan2(y2-my,x2-mx),p=(d)=>`${(x2-30*Math.cos(b+d)).toFixed(0)} ${(y2-30*Math.sin(b+d)).toFixed(0)}`;return `<text x="${x}" y="${y}"${end?' text-anchor="end"':''} transform="rotate(${r} ${x} ${y})">${t}</text><path d="M${x1} ${y1}Q${mx.toFixed(0)} ${my.toFixed(0)} ${x2} ${y2}M${p(.55)}L${x2} ${y2}L${p(-.55)}"/>`};
 const att=s=>s.replace(/<[^>]+>/g,'').replace(/&/g,'&amp;').replace(/"/g,'&quot;');
 const SITE='https://leolee.studio/';
+// A new ?v= whenever the file changes, so browsers never mix an old script with a new page.
+const ver=f=>f+'?v='+createHash('md5').update(fs.readFileSync(path.join(root,f))).digest('hex').slice(0,8);
 const head=(title,desc,page,og)=>`<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
 ${preview?'':`<meta name="description" content="${att(desc)}"><link rel="canonical" href="${SITE+page}"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:title" content="${title}"><meta property="og:description" content="${att(desc)}">${og?`<meta property="og:image" content="${SITE}og-${og}.jpg">`:''}<meta property="og:url" content="${SITE+page}"><meta property="og:type" content="website"><meta name="twitter:card" content="${og?'summary_large_image':'summary'}">
-`}<link rel="stylesheet" href="site.css"></head>`;
+`}<link rel="stylesheet" href="${ver('site.css')}"></head>`;
 const foot=`<footer><div class="w"><a class="mk" href="index.html">Leo Lee</a><span>Grams and °C throughout. leolee.studio</span></div></footer>`;
 const write=(f,t)=>fs.writeFileSync(path.join(out,f),t);
 
@@ -48,7 +53,7 @@ write(d.id+'.html',head(d.title+(d.draft?' (not cooked yet)':'')+', Leo Lee',d.s
 <section class="hero w${d.img?'':' plain'}"><div>${d.draft?'<p class="tag">Not cooked yet</p>':''}<h1 class="mk">${nt(d.title)}</h1><p class="sub">${d.sub}</p>
 <p class="facts">${d.draft?`<span><b>Last changed</b> ${nb(d.draft)}</span>`:`<span><b>Times cooked</b> ${d.times}</span><span><b>${d.ver}</b>${d.cooked?', '+d.cooked:', as cooked'}</span>`}${d.facts.map(([a,b])=>`<span><b>${a}</b> ${nb(b)}</span>`).join('')}</p>
 <button class="go" id="start">Start cooking</button></div>${d.img?`
-<figure><svg class="art" viewBox="0 0 ${d.iw} ${d.ih}" role="img" aria-label="Pastel sketch: ${d.alt}"><image href="${d.img}" width="${d.iw}" height="${d.ih}"/>${d.raw||(d.L||[]).map(lab).join('')}</svg>${d.draft?`<figcaption class="small">${d.cap||'Drawn from the recipe. I haven’t made it yet.'}</figcaption>`:d.yours?(d.cap?`<figcaption class="small">${d.cap}</figcaption>`:''):`<figcaption class="small">Drawn from the recipe. No photo of this one yet.</figcaption>`}</figure>`:''}</section>
+<figure><svg class="art" viewBox="${(d.vb||[0,0,d.iw,d.ih]).join(' ')}" role="img" aria-label="Pastel sketch: ${d.alt}"><image href="${d.img}" width="${d.iw}" height="${d.ih}"/>${d.raw||(d.L||[]).map(lab).join('')}</svg>${d.draft?`<figcaption class="small">${d.cap||'Drawn from the recipe. I haven’t made it yet.'}</figcaption>`:d.yours?(d.cap?`<figcaption class="small">${d.cap}</figcaption>`:''):`<figcaption class="small">Drawn from the recipe. No photo of this one yet.</figcaption>`}</figure>`:''}</section>
 <div class="w cook">${d.warn?`<p class="warn">${nb(d.warn)}</p>`:''}
 <section id="ingredients"><h2>Ingredients</h2><div class="srv"${d.fixed?' style="display:none"':''}><button id="less" aria-label="Fewer servings">−</button><output id="n">${d.base}</output><button id="more" aria-label="More servings">+</button><span id="unit">${d.unit?d.unit[d.base>1?1:0]:'servings'}</span></div>
 <p class="small"${d.fixed?' style="margin-top:10px"':''}>${d.draft?'A plan, not a tested recipe. ':''}${d.fixed?'':`Every gram rescales, in the method too. Times are for ${['','one','two','three','four','five','six'][d.base]}${d.unit?' '+d.unit[d.base>1?1:0]:''}.`}${d.note?(d.fixed?'':' ')+nb(d.note):''}</p><div id="ing"></div></section>
@@ -59,7 +64,7 @@ write(d.id+'.html',head(d.title+(d.draft?' (not cooked yet)':'')+', Leo Lee',d.s
 </main>${foot}
 <div id="tray"></div><p id="say" aria-live="assertive" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
 <dialog id="dlg" aria-label="Cook mode"><div class="in"><div class="bar"><span id="pos"></span><button id="close">Close</button></div><div id="one"></div><div class="bar"><button id="prev">Back</button><button class="go" id="next">Next step</button></div></div></dialog>
-<script type="application/json" id="data">${JSON.stringify({base:d.base,unit:d.unit,I:d.I,S:d.S})}</script><script src="recipe.js"></script>
+<script type="application/json" id="data">${JSON.stringify({base:d.base,unit:d.unit,I:d.I,N:d.N,S:d.S})}</script><script src="${ver('recipe.js')}"></script>
 </body></html>`)}
 
 // ---------- homepage ----------

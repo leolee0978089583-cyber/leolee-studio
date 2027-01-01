@@ -26,6 +26,8 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 - `{12}` rescales with servings, in the method too. `*text*` is bold. `[600|10 min]` is a timer in seconds.
 - A range gets its lower number as the timer: `[480|8–10 min]`.
 - `unit:['loaf','loaves']` replaces "servings". `fixed:1` hides the servings buttons when a recipe can't be rescaled.
+- `N` holds the Purpose and Tips lines by step number: `N:{1:['purpose','tip'],4:['purpose only'],9:[null,'tip only']}`. One short sentence each. No real reason or risk, no line.
+- Two steps in one recipe can't share a title, because notes are saved under it.
 - `story` is the reasons, `next` is what to change or watch for.
 
 **Add a draft:** copy one in `drafts/drafts.mjs`, set `draft:'31 December 2026'`, and rebuild. A picture is optional: put `dish-id.webp` in the main folder and the page shows it. When every draft has a picture, the homepage list turns into picture cards.
@@ -35,6 +37,10 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 **Renamed or removed a dish:** delete its old page by hand.
 
 **Pictures:** put `dish-id.webp` in the main folder, 1300 wide with a clear background, then run `python3 _source/og.py dish-id` for the link picture. Label positions count the picture as 1500 wide.
+
+**Plate labels** sit on the paper, never on the plate. `vb:[x,y,width,height]` adds paper around the picture, for example `vb:[-140,-40,1800,1260]`. Each label in `L` is `['word',x,y,tilt, arrow start x,y, arrow tip x,y]`. Add `'end'` when x is the right edge of the word, then `[x,y]` to bend the arrow yourself. Copy the NY strip.
+
+**Check the pages:** `python3 _source/check.py .` or, for one page, `python3 _source/check.py . ny-strip`. It opens them at four sizes and tests labels, links, notes, timers and the notes file. Needs Python with playwright, and Chrome.
 
 **Before pushing:** `git pull` first, look at the preview on a phone and a computer, and get Leo's yes. Pushing to `main` puts it live in about a minute. Never delete `CNAME`; it connects the domain. Everything in this folder is public, so no photos, addresses or private notes.
 

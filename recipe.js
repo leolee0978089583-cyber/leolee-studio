@@ -1,22 +1,94 @@
-{const R=JSON.parse(document.getElementById("data").textContent),$=i=>document.getElementById(i);let n=R.base,U=()=>(R.unit||["serving","servings"])[n==1?0:1],at=0,lock=null,ac;
+{
+const R=JSON.parse(document.getElementById("data").textContent),$=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)];
+let n=R.base,at=0,lock=null,ac;const U=()=>(R.unit||["serving","servings"])[n==1?0:1];
+const flat=R.S.flatMap(g=>g.slice(1)),dish=document.querySelector("h1").textContent.replace(/\u00a0/g," "),url=document.querySelector("link[rel=canonical]")?.href||location.href.split(/[?#]/)[0];
+const slug=url.split("/").pop().replace(".html",""),ver=all(".facts b").map(b=>b.textContent).find(x=>/^v\d+$/.test(x))||"";
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+
+/* amounts follow the serving count */
 const f=x=>{const v=x*n/R.base;return v>=100?Math.round(v):v>=10?+(Math.round(v*2)/2).toFixed(1):+v.toFixed(1)};
-const fill=s=>s.replace(/\{([\d.]+)\}/g,(_,x)=>f(+x)).replace(/(\d)–(\d)/g,"$1\u2060–\u2060$2").replace(/(\d) (?=(g|min|s|h|cm|mm)\b|°C)/g,"$1\u00a0").replace(/\*(.+?)\*/g,"<b>$1</b>").replace(/\[(\d+)\|(.+?)\]([.,]?)/g,'<span class="nw"><button class="t" data-s="$1" aria-label="Start a timer: $2">$2</button>$3</span>');
-const list=s=>`<ul>${s.slice(1).map(b=>`<li>${fill(b)}</li>`).join("")}</ul>`,flat=R.S.flatMap(g=>g.slice(1));
+const fill=s=>s.replace(/\{([\d.]+)\}/g,(_,x)=>f(+x)).replace(/(\d)–(\d)/g,"$1\u2060–\u2060$2").replace(/(\d) (?=(g|min|s|h|cm|mm)\b|°C)/g,"$1\u00a0").replace(/\*(.+?)\*/g,"<b>$1</b>").replace(/\[(\d+)\|(.+?)\]([.,]?)/g,'<span class="nw"><button class="t" data-s="$1" data-l="$2" aria-label="Start a timer: $2">$2</button>$3</span>');
+const list=s=>`<ul>${s.slice(1).map(b=>`<li>${fill(b)}</li>`).join("")}</ul>`;
+
+/* notes: kept in this browser only, until they are sent */
+const KEY="notes:"+slug;
+let notes={s:{},t:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)notes={...o,s:o.s||{},t:o.t||{}}}catch{}
+const save=()=>{notes.d??=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(notes))}catch{}};
+const has=()=>[...Object.values(notes.s),...Object.values(notes.t)].some(v=>v.trim());
+const F=[["taste","How it tasted"],["wrong","What went wrong"],["next","What to change next time"]];
+
+/* Purpose, Tips and Note under each step title. Lines live in "N" in the page data: {"1":["purpose","tip"]} */
+const W=R.N||{},open={},wrote={};
+const noteName=k=>notes.s[flat[k][0]]?.trim()?"Your note":"Add a note";
+const extras=k=>{const w=W[k+1]||[],o=open[k];return `<div class="pt" data-p="${k}"><div class="lk">${["Purpose","Tips"].map((l,i)=>w[i]?`<button data-o="${i}" aria-expanded="${o===i}">${l}</button>`:"").join("")}<button data-o="note" aria-expanded="${!!wrote[k]}">${noteName(k)}</button></div>${o!=null?`<p class="slip">${fill(w[o])}</p>`:""}${wrote[k]?`<textarea data-note="${k}" rows="3" aria-label="Note for step ${k+1}, ${esc(flat[k][0])}" placeholder="What you did, or what you’d change">${esc(notes.s[flat[k][0]]||"")}</textarea>`:""}</div>`};
+const anyOpen=()=>Object.values(open).some(v=>v!=null)||Object.values(wrote).some(Boolean);
+const sync=()=>{const o=anyOpen();all(".all").forEach(b=>b.hidden=!o);row.classList.toggle("stick",o)};
+const redo=k=>{all(`.pt[data-p="${k}"]`).forEach(e=>e.outerHTML=extras(k));sync()};
+const collapse=()=>{const box=e=>e.getBoundingClientRect(),top=box(row).bottom,li=all("#steps [data-k]"),keep=li.find(e=>box(e).top>=top-8&&box(e).top<innerHeight-80)||li.find(e=>box(e).bottom>top),y=keep&&Math.max(box(keep).top,top);
+for(const o of[open,wrote])for(const k in o)delete o[k];all(".pt").forEach(e=>e.outerHTML=extras(+e.dataset.p));sync();
+if(keep&&top>0&&!$("dlg").open)scrollBy({top:box(keep).top-y,behavior:"instant"})};
+
+/* tasting notes and export */
+const tasting=()=>`<h2>Tasting notes</h2><p class="small">Write while you eat. Notes stay in this browser until you send them.</p>${F.map(([i,l])=>`<label>${l}<textarea data-f="${i}" rows="3">${esc(notes.t[i]||"")}</textarea></label>`).join("")}<div class="out"><button class="go" data-x="send">${navigator.share?"Send notes":"Email notes"}</button><button data-x="file">Download .md</button><button data-x="copy">Copy</button><button data-x="clear">Clear</button></div><p class="small say" role="status"></p>`;
+const markdown=()=>{const day=new Date(notes.d||Date.now()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),known=flat.map(s=>s[0]);
+const steps=flat.map((s,i)=>notes.s[s[0]]?.trim()?`### ${i+1}. ${s[0]}\n\n${notes.s[s[0]].trim()}\n`:"").filter(Boolean),old=Object.keys(notes.s).filter(k=>!known.includes(k)&&notes.s[k].trim()).map(k=>`### ${k}\n\n${notes.s[k].trim()}\n`);
+const taste=F.filter(([i])=>notes.t[i]?.trim()).map(([i,l])=>`### ${l}\n\n${notes.t[i].trim()}\n`);
+return [`# ${dish}: cooking notes\n`,`- Date: ${day}\n- ${R.unit?`Makes: ${n} ${U()}`:`Servings: ${n}`}\n- Recipe: ${ver?ver+", ":""}${url}\n`,...(steps.length+old.length?["## Steps\n",...steps,...old]:[]),...(taste.length?["## Tasting\n",...taste]:[])].join("\n")};
+const fileName=()=>{const d=new Date(notes.d||Date.now()),p=x=>String(x).padStart(2,0);return `${slug}-notes-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.md`};
+const download=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([markdown()],{type:"text/markdown"}));a.download=fileName();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
+const email=()=>{const m=(b)=>`mailto:?subject=${encodeURIComponent("Cooking notes: "+dish)}&body=${encodeURIComponent(b)}`;let u=m(markdown()),long=u.length>1900;if(long){download();u=m(`My notes on ${dish} are in the attached file, ${fileName()}.\n\nRecipe: ${url}`)}location.href=u;return long?`Too long for an email link, so I saved ${fileName()}. Attach it to the email.`:"If no email opened, use Download or Copy."};
+const act={async send(){const file=new File([markdown()],fileName(),{type:"text/markdown"}),title="Cooking notes: "+dish;
+if(navigator.share)try{await navigator.share(navigator.canShare?.({files:[file]})?{files:[file],title}:{title,text:markdown()});return "Sent to the app you picked."}catch(e){if(e.name=="AbortError")return ""}return email()},
+file(){download();return `Saved as ${fileName()}.`},async copy(){try{await navigator.clipboard.writeText(markdown());return "Copied."}catch{return "Copying is blocked here. Use Download."}}};
+let sure=0;
+const wipe=b=>{if(!sure){sure=1;b.textContent="Tap again to clear";setTimeout(()=>{sure=0;b.textContent="Clear"},4e3);return ""}sure=0;notes={s:{},t:{}};try{localStorage.removeItem(KEY)}catch{}all("[data-f],[data-note]").forEach(e=>e.value="");all('[data-o="note"]').forEach(e=>e.textContent="Add a note");b.textContent="Clear";return "Cleared."};
+
+document.addEventListener("input",e=>{const {note,f:field}=e.target.dataset;if(note==null&&!field)return;const v=e.target.value;
+if(field)notes.t[field]=v;else{notes.s[flat[note][0]]=v;all(`.pt[data-p="${note}"] [data-o="note"]`).forEach(b=>b.textContent=noteName(note))}
+all(field?`[data-f="${field}"]`:`[data-note="${note}"]`).forEach(o=>{if(o!==e.target)o.value=v});save()});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-o],[data-x],.all");if(!b)return;
+if(b.matches(".all"))return collapse();
+if(b.dataset.x){const s=b.closest(".taste,#one").querySelector(".say");s.textContent=b.dataset.x=="clear"?wipe(b):has()?await act[b.dataset.x]():"Nothing written yet.";return}
+const k=+b.closest(".pt").dataset.p,o=b.dataset.o,root=b.closest("#one")||$("steps");
+if(o=="note")wrote[k]=!wrote[k];else open[k]=open[k]===+o?null:+o;redo(k);
+const p=root.querySelector(`.pt[data-p="${k}"]`);(o=="note"&&wrote[k]?p.querySelector("textarea"):p.querySelector(`[data-o="${o}"]`)).focus({preventScroll:o!="note"})});
+
+/* page */
 $("ing").innerHTML=R.I.map((g,a)=>`<div class="grp"><h3>${g[0]}</h3>${g.slice(1).map((r,b)=>`<label><input type="checkbox" id="i${a}-${b}"><span data-t="${r[0]}"></span><b data-t="${r[1]}"></b></label>`).join("")}</div>`).join("");
+const row=document.createElement("div"),hint=$("method").querySelector(".small"),allBtn='<button class="all" hidden>Collapse all</button>';
+row.className="mrow";hint.replaceWith(row);row.append(hint);row.insertAdjacentHTML("beforeend",allBtn);
+$("steps").insertAdjacentHTML("afterend",`<div class="taste" id="tasting">${tasting()}</div>`);
+$("close").insertAdjacentHTML("beforebegin",allBtn);
 const draw=()=>{$("n").value=n;$("unit").textContent=U();$("less").disabled=n<2;$("more").disabled=n>11;let k=0;
-document.querySelectorAll("[data-t]").forEach(e=>e.innerHTML=fill(e.dataset.t));
-$("steps").innerHTML=R.S.map(g=>`${g[0]?`<h3>${g[0]}</h3>`:""}<ol>${g.slice(1).map(s=>`<li data-k="${k}"><span class="no">${++k}</span><div><h4>${s[0]}</h4>${list(s)}</div></li>`).join("")}</ol>`).join("")};
+all("[data-t]").forEach(e=>e.innerHTML=fill(e.dataset.t));
+$("steps").innerHTML=R.S.map(g=>`${g[0]?`<h3>${g[0]}</h3>`:""}<ol>${g.slice(1).map(s=>`<li data-k="${k}"><span class="no">${k+1}</span><div><h4>${s[0]}</h4>${extras(k++)}${list(s)}</div></li>`).join("")}</ol>`).join("");tick()};
 $("less").onclick=()=>{if(n>1){n--;draw()}};$("more").onclick=()=>{if(n<12){n++;draw()}};
-const show=()=>{const s=flat[at];$("pos").textContent=`Step ${at+1} of ${flat.length}, for ${n}${R.unit?" "+U():""}`;$("one").innerHTML=`<h2>${s[0]}</h2>${list(s)}`;$("one").scrollTop=0;$("prev").disabled=!at;$("next").textContent=at==flat.length-1?"Done":"Next step"};
-const go=d=>{if(at+d>=flat.length){at=0;$("dlg").close();return}at=Math.max(0,at+d);show()};
-$("start").onclick=async()=>{show();$("dlg").showModal();$("dlg").append($("tray"));$("next").focus();try{lock=await navigator.wakeLock.request("screen")}catch{}};
+const bar=document.querySelector("header"),edge=()=>bar.classList.toggle("on",scrollY>4);addEventListener("scroll",edge,{passive:true});edge();
+
+/* cook mode: every step, then the tasting notes */
+const show=()=>{const s=flat[at],o=$("one");$("pos").textContent=s?`Step ${at+1} of ${flat.length}, for ${n}${R.unit?" "+U():""}`:"Last thing";o.dataset.k=at;o.classList.toggle("taste",!s);o.innerHTML=s?`<h2>${s[0]}</h2>${extras(at)}${list(s)}`:tasting();o.scrollTop=0;$("prev").disabled=!at;$("next").textContent=!s?"Done":at==flat.length-1?"Taste it":"Next step";sync();tick()};
+const go=d=>{if(at+d>flat.length){at=0;$("dlg").close();return}at=Math.max(0,at+d);show()};
+$("start").onclick=async()=>{show();$("dlg").showModal();$("one").after($("tray"));$("dlg").append($("say"));$("next").focus();try{lock=await navigator.wakeLock.request("screen")}catch{}};
 $("close").onclick=()=>$("dlg").close();$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
-$("dlg").addEventListener("close",()=>{document.body.append($("tray"));lock?.release().catch(()=>{});lock=null});
-$("dlg").addEventListener("keydown",e=>{if(e.key=="ArrowRight")go(1);if(e.key=="ArrowLeft")go(-1)});
-const T=[],clock=s=>{const h=s/3600|0,m=(s%3600)/60|0;return(h?h+":"+String(m).padStart(2,0):m)+":"+String(s%60).padStart(2,0)};
-const beep=()=>{try{[0,.3,.6].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.16)})}catch{}};
+$("dlg").addEventListener("close",()=>{document.body.append($("tray"),$("say"));lock?.release().catch(()=>{});lock=null;all("#steps .pt").forEach(e=>e.outerHTML=extras(+e.dataset.p));sync()});
+$("dlg").addEventListener("keydown",e=>{if(e.target.matches("textarea"))return;if(e.key=="ArrowRight")go(1);if(e.key=="ArrowLeft")go(-1)});
+
+/* timers: the tapped time turns into the countdown, and a card shows it wherever you are */
+const T=[],title=document.title,clock=s=>{const h=s/3600|0,m=(s%3600)/60|0;return(h?h+":"+String(m).padStart(2,0):m)+":"+String(s%60).padStart(2,0)};
+const beep=()=>{try{navigator.vibrate?.([300,150,300]);[0,.3,.6].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.16)})}catch{}};
+const stop=t=>{t.el.remove();T.splice(T.indexOf(t),1);tick()};
 document.addEventListener("click",e=>{const b=e.target.closest(".t");if(!b)return;try{ac??=new AudioContext();ac.resume()}catch{}
-const li=b.closest("[data-k]"),k=li?+li.dataset.k:at,el=document.createElement("div");el.className="run";el.innerHTML=`<span>Step ${k+1}<br>${flat[k][0]}</span><b></b><button>Stop</button>`;
-const t={end:Date.now()+b.dataset.s*1000,el};el.querySelector("button").onclick=()=>{el.remove();T.splice(T.indexOf(t),1)};T.push(t);$("tray").append(el);tick()});
-const tick=()=>T.forEach(t=>{const s=Math.max(0,Math.ceil((t.end-Date.now())/1000));t.el.querySelector("b").textContent=s?clock(s):"Done";if(!s&&!t.ok){t.ok=1;t.el.classList.add("done");t.el.querySelector("button").textContent="Clear";$("say").textContent=flat.length&&t.el.querySelector("span").textContent+" timer done";beep()}});
-setInterval(tick,250);draw()}
+const box=b.closest("[data-k]"),k=+box.dataset.k,id=k+"-"+all(".t",box).indexOf(b),on=T.find(t=>t.id==id);
+if(on){if(on.ok)stop(on);else on.el.animate?.([{transform:"scale(1)"},{transform:"scale(1.04)"},{transform:"scale(1)"}],300);return}
+const el=document.createElement("div"),len=b.dataset.s*1000,range=b.dataset.l.includes("–");el.className="run";
+el.innerHTML=`<b></b><span>Step ${k+1}, ${flat[k][0]}<br>${range?"First check of ":""}${b.dataset.l}</span><button>Stop</button><i></i>`;
+const t={id,k,len,range,end:Date.now()+len,el,rings:0};el.querySelector("button").onclick=()=>stop(t);T.push(t);$("tray").append(el);tick()});
+function tick(){const now=Date.now();
+T.forEach(t=>{const ms=Math.max(0,t.end-now),s=Math.ceil(ms/1000);t.txt=s?clock(s):t.range?"Check it":"Done";t.el.querySelector("b").textContent=t.txt;t.el.style.setProperty("--p",1-ms/t.len);
+if(!s&&!t.ok){t.ok=1;t.el.classList.add("done");t.el.querySelector("button").textContent="Clear";$("say").textContent=`Step ${t.k+1}, ${flat[t.k][0]}: timer done`}
+if(t.ok&&t.rings<3&&now>=t.end+t.rings*4000){t.rings++;beep()}});
+all("[data-k]").forEach(box=>all(".t",box).forEach((b,i)=>{const t=T.find(t=>t.id==box.dataset.k+"-"+i),x=t?t.txt:b.dataset.l;b.classList.toggle("on",!!t);b.classList.toggle("ok",!!t?.ok);if(b.textContent!=x)b.textContent=x}));
+const first=T.filter(t=>!t.ok).sort((a,b)=>a.end-b.end)[0],w=T.some(t=>t.ok)?"Timer done, ":first?first.txt+", ":"";if(document.title!=w+title)document.title=w+title}
+setInterval(tick,250);draw();sync();
+}
