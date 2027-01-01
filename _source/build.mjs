@@ -13,10 +13,11 @@ const D=[...recipes,...frozen],DRAFTS=[...drafts,...frozenDrafts.map(d=>({...d,k
 
 // A collection with nothing cooked yet still gets a tile. It counts its drafts instead. From eight collections on, the tiles go in two rows.
 // The collections on the homepage: name, the dish whose picture stands for it, the cooked dishes in it, and the drafts in it.
-const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus','akadashi-bordelaise'],['goat-cheese-danbing']],
-['Beef','ny-strip',['ny-strip','beurre-blanc','tartare','donburi'],['beef-wellington','wagyu-two-ways','beef-tendon-oden']],
-['Seafood','bonito-crudo',['bonito-crudo','seafood-pasta','miso-black-cod'],['salmon-ochazuke','koji-calamari']],
+const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus','akadashi-bordelaise'],['goat-cheese-danbing','octopus-terrine']],
+['Beef','ny-strip',['ny-strip','beurre-blanc','tartare','donburi'],['reverse-sear-ribeye','beef-wellington','wagyu-two-ways','beef-tendon-oden']],
+['Seafood','bonito-crudo',['bonito-crudo','miso-black-cod'],['king-salmon-confit','salmon-ochazuke','koji-calamari']],
 ['Chicken','golden-soup',['golden-soup','fried-chicken'],[]],
+['Pasta and rice','seafood-pasta',['seafood-pasta'],['squash-pasta','mushroom-risotto']],
 ['Drinks','matcha-latte',['matcha-latte','sicilian-coffee'],['mulled-zinfandel']],
 ['Sweets','creme-brulee',['creme-brulee','rice-pudding'],['brown-butter-banana-bread','piped-butter-cookies','apple-oatmeal-cookies']],
 ['Garnishes','basil-oil',['basil-oil','garlic-chips','raspberry-gel','pickled-shallot'],['ginger-scallion-dip','pickled-lemon']],
