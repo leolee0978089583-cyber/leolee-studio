@@ -1,13 +1,13 @@
-{const R=JSON.parse(document.getElementById("data").textContent),$=i=>document.getElementById(i);let n=R.base,at=0,lock=null,ac;
+{const R=JSON.parse(document.getElementById("data").textContent),$=i=>document.getElementById(i);let n=R.base,U=()=>(R.unit||["serving","servings"])[n==1?0:1],at=0,lock=null,ac;
 const f=x=>{const v=x*n/R.base;return v>=100?Math.round(v):v>=10?+(Math.round(v*2)/2).toFixed(1):+v.toFixed(1)};
 const fill=s=>s.replace(/\{([\d.]+)\}/g,(_,x)=>f(+x)).replace(/(\d)–(\d)/g,"$1\u2060–\u2060$2").replace(/(\d) (?=(g|min|s|h|cm|mm)\b|°C)/g,"$1\u00a0").replace(/\*(.+?)\*/g,"<b>$1</b>").replace(/\[(\d+)\|(.+?)\]([.,]?)/g,'<span class="nw"><button class="t" data-s="$1" aria-label="Start a timer: $2">$2</button>$3</span>');
 const list=s=>`<ul>${s.slice(1).map(b=>`<li>${fill(b)}</li>`).join("")}</ul>`,flat=R.S.flatMap(g=>g.slice(1));
 $("ing").innerHTML=R.I.map((g,a)=>`<div class="grp"><h3>${g[0]}</h3>${g.slice(1).map((r,b)=>`<label><input type="checkbox" id="i${a}-${b}"><span data-t="${r[0]}"></span><b data-t="${r[1]}"></b></label>`).join("")}</div>`).join("");
-const draw=()=>{$("n").value=n;$("unit").textContent=n==1?"serving":"servings";$("less").disabled=n<2;$("more").disabled=n>11;let k=0;
+const draw=()=>{$("n").value=n;$("unit").textContent=U();$("less").disabled=n<2;$("more").disabled=n>11;let k=0;
 document.querySelectorAll("[data-t]").forEach(e=>e.innerHTML=fill(e.dataset.t));
 $("steps").innerHTML=R.S.map(g=>`${g[0]?`<h3>${g[0]}</h3>`:""}<ol>${g.slice(1).map(s=>`<li data-k="${k}"><span class="no">${++k}</span><div><h4>${s[0]}</h4>${list(s)}</div></li>`).join("")}</ol>`).join("")};
 $("less").onclick=()=>{if(n>1){n--;draw()}};$("more").onclick=()=>{if(n<12){n++;draw()}};
-const show=()=>{const s=flat[at];$("pos").textContent=`Step ${at+1} of ${flat.length}, for ${n}`;$("one").innerHTML=`<h2>${s[0]}</h2>${list(s)}`;$("one").scrollTop=0;$("prev").disabled=!at;$("next").textContent=at==flat.length-1?"Done":"Next step"};
+const show=()=>{const s=flat[at];$("pos").textContent=`Step ${at+1} of ${flat.length}, for ${n}${R.unit?" "+U():""}`;$("one").innerHTML=`<h2>${s[0]}</h2>${list(s)}`;$("one").scrollTop=0;$("prev").disabled=!at;$("next").textContent=at==flat.length-1?"Done":"Next step"};
 const go=d=>{if(at+d>=flat.length){at=0;$("dlg").close();return}at=Math.max(0,at+d);show()};
 $("start").onclick=async()=>{show();$("dlg").showModal();$("dlg").append($("tray"));$("next").focus();try{lock=await navigator.wakeLock.request("screen")}catch{}};
 $("close").onclick=()=>$("dlg").close();$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
