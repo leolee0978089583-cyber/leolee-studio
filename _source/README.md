@@ -14,6 +14,7 @@ Run it from the main folder. Needs Node 18 or newer, nothing else.
 | `recipes/recipes.mjs` | Cooked dishes, except frozen desserts | R&D Kitchen project |
 | `drafts/drafts.mjs` | Recipes not cooked yet | R&D Kitchen project |
 | `frozen/recipes.mjs`, `frozen/drafts.mjs` | Frozen desserts, made and not made yet | Gelato Studio project |
+| `tips.mjs` | The Kitchen tips page | R&D Kitchen project |
 | `build.mjs`, `../site.css`, `../recipe.js` | Page design, shared by everything | R&D Kitchen project |
 | `painter/` | The scripts that draw the plates | shared |
 | `og.py` | Makes the picture for shared links | shared |
@@ -29,13 +30,20 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 - `unit:['loaf','loaves']` replaces "servings". `fixed:1` hides the servings buttons when a recipe can't be rescaled.
 - `N` holds the Purpose and Tips lines by step number: `N:{1:['purpose','tip'],4:['purpose only'],9:[null,'tip only']}`. One short sentence each. No real reason or risk, no line.
 - Two steps in one recipe can't share a title, because notes are saved under it.
+- `al` is the "Contains" line at the bottom of the page. Every dish needs one, and the build stops without it. Safety warnings stay in `warn`, at the top.
 - `story` is the reasons, `next` is what to change or watch for.
 
 **Add a draft:** copy one in `drafts/drafts.mjs`, set `draft:'31 December 2026'`, and rebuild. A picture is optional: put `dish-id.webp` in the main folder and the page shows it. When every draft has a picture, the homepage list turns into picture cards.
 
-**Cooked it:** move the object to `recipes/recipes.mjs`, swap `draft` for `ver:'v1'`, `cooked` and `times:1`, and add its id to a collection in `build.mjs`. The page keeps its address. A cooked dish needs its picture.
+**Collections:** the list `C` in `build.mjs` holds each collection's cooked dishes and its drafts. Every dish has to be in one, or the build stops. The tiles on the homepage filter both lists.
 
-**Renamed or removed a dish:** delete its old page by hand.
+**Cooked it:** move the object to `recipes/recipes.mjs`, swap `draft` for `ver:'v1'`, `cooked` and `times:1`, and move its id from the drafts to the cooked dishes of its collection in `build.mjs`. The page keeps its address. A cooked dish needs its picture.
+
+**Renamed or removed a dish:** delete its old page, picture and `og-` picture by hand.
+
+**Garnishes** are at the end of `recipes/recipes.mjs`, in the same format. A dish that uses one links to it instead of repeating it.
+
+**Search engines:** the build writes `sitemap.xml` and `robots.txt`, and puts a labeled copy of the recipe in every cooked page. Nothing to do by hand.
 
 **Pictures:** put `dish-id.webp` in the main folder, 1300 wide with a clear background, then run `python3 _source/og.py dish-id` for the link picture. Label positions count the picture as 1500 wide.
 
@@ -47,4 +55,4 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 
 **Notes file:** readers write notes on each step and at the end, then send or download a .md file. It holds the dish, version, date, servings, units and every note. That file is how a cook gets into the dish sheet.
 
-In `painter/`, `scenes4.py` and `scenes3.py` draw plates with no photo, and `photos2.py` traces the soup and the matcha from photos. The other scripts are the shared pastel tools. They need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.
+In `painter/`, `scenes5.py`, `scenes4.py` and `scenes3.py` draw plates with no photo, and `photos2.py` traces the soup and the matcha from photos. The other scripts are the shared pastel tools. They need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.

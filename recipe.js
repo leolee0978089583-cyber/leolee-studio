@@ -9,11 +9,12 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&qu
 const f=x=>{const v=x*n/R.base;return v>=100?Math.round(v):v>=10?+(Math.round(v*2)/2).toFixed(1):+v.toFixed(1)};
 /* units: recipes are written in g and °C. oz and °F are worked out from the exact grams, never from a rounded number. */
 let imp=false;try{imp=localStorage.getItem("units")=="oz"}catch{}
-const oz=x=>{const v=x/28.3495;return v>=100?Math.round(v):v>=2?+v.toFixed(1):+v.toFixed(2)};
+const oz=x=>{const v=x/28.3495;return v>=2?+v.toFixed(1):+v.toFixed(2)};
+const lb=(x,sp)=>{const v=x/28.3495;if(v<15.95)return oz(x)+sp+"oz";const big=v>=80;let p=Math.floor(v/16),o=big?Math.round(v-16*p):+(v-16*p).toFixed(1);if(o>=16){p++;o=0}return p+sp+"lb"+(o?" "+o+sp+"oz":"")};
 const degF=c=>{const v=c*1.8+32;return c>=105?Math.round(v/5)*5:Math.round(v)};
 const units=s=>!imp?s:s.replace(/([−-]?\d+(?:\.\d+)?)(?:(\u2060?–\u2060?)(\d+(?:\.\d+)?))?([ \u00a0])°C/g,(_,a,j,b,sp)=>{const t=degF(+a.replace("−","-"));return String(t).replace("-","−")+(b?j+degF(+b):"")+sp+"°F"})
-.replace(/(\d+(?:\.\d+)?)(?:(\u2060?–\u2060?| and )(\d+(?:\.\d+)?))?([ \u00a0])g\b/g,(m,a,j,b,sp)=>+(b||a)<1?m:oz(+a)+(b?j+oz(+b):"")+sp+"oz");
-const fill=s=>units(s.replace(/\{([\d.]+)\}(?=(?:–\{[\d.]+\})? g\b)/g,(_,x)=>imp?+(x*n/R.base).toFixed(3):f(+x)).replace(/\{([\d.]+)\}/g,(_,x)=>f(+x))).replace(/(\d)–(\d)/g,"$1\u2060–\u2060$2").replace(/(\d) (?=(g|oz|min|s|h|cm|mm)\b|°[CF])/g,"$1\u00a0").replace(/\*(.+?)\*/g,"<b>$1</b>").replace(/\[(\d+)\|(.+?)\]([.,]?)/g,'<span class="nw"><button class="t" data-s="$1" data-l="$2" aria-label="Start a timer: $2">$2</button>$3</span>');
+.replace(/(\d+(?:\.\d+)?)(?:(\u2060?–\u2060?| and )(\d+(?:\.\d+)?))?([ \u00a0])g\b/g,(m,a,j,b,sp)=>+(b||a)<1?m:b&&+b/28.3495<15.95?oz(+a)+j+oz(+b)+sp+"oz":b?lb(+a,sp)+j.replace("–"," to ").replace(/\u2060/g,"")+lb(+b,sp):lb(+a,sp));
+const fill=s=>units(s.replace(/\{([\d.]+)\}(?=(?:–\{[\d.]+\})? g\b)/g,(_,x)=>imp?+(x*n/R.base).toFixed(3):f(+x)).replace(/\{([\d.]+)\}/g,(_,x)=>f(+x))).replace(/(\d)–(\d)/g,"$1\u2060–\u2060$2").replace(/(\d) (?=(g|oz|lb|min|s|h|cm|mm)\b|°[CF])/g,"$1\u00a0").replace(/\*(.+?)\*/g,"<b>$1</b>").replace(/\[(\d+)\|(.+?)\]([.,]?)/g,'<span class="nw"><button class="t" data-s="$1" data-l="$2" aria-label="Start a timer: $2">$2</button>$3</span>');
 const list=s=>`<ul>${s.slice(1).map(b=>`<li>${fill(b)}</li>`).join("")}</ul>`;
 
 /* notes: kept in this browser only, until they are sent */
