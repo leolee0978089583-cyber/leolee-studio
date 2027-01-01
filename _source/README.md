@@ -53,7 +53,7 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 
 **Plate labels** sit on the paper, never on the plate. `vb:[x,y,width,height]` adds paper around the picture, for example `vb:[-140,-40,1800,1260]`. Each label in `L` is `['word',x,y,tilt, arrow start x,y, arrow tip x,y]`. Add `'end'` when x is the right edge of the word, then `[x,y]` to bend the arrow yourself. Copy the NY strip.
 
-**Check the pages:** `python3 _source/check.py .` or, for one page, `python3 _source/check.py . ny-strip`. It opens them at four sizes and tests labels, links, notes, timers, the units switch and the notes file. Needs Python with playwright, and Chrome.
+**Check the pages:** `python3 _source/check.py .` or, for one page, `python3 _source/check.py . ny-strip`. With no page named, it also checks the homepage (`index`) and the tips page (`tips`). It opens them at four sizes and tests labels, links, notes, timers, the units switch, the notes file, blank ingredient names, and amounts stuck to the next word. Needs Python with playwright, and Chrome.
 
 **Before pushing:** `git pull` first, look at the preview on a phone and a computer, and get Leo's yes. Pushing to `main` puts it live in about a minute. Never delete `CNAME`; it connects the domain. Everything in this folder is public, so no photos, addresses or private notes.
 

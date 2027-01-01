@@ -1,9 +1,29 @@
-"""Checks recipe pages in Chrome. Usage: python3 _source/check.py SITE_FOLDER [page ...]   (no page = every recipe page)
+"""Checks the site in Chrome. Usage: python3 _source/check.py SITE_FOLDER [page ...]   (no page = every recipe page, then index and tips)
 Needs Python playwright and Chrome. Set CHROME if it isn't at /usr/bin/google-chrome. Screenshots go to /tmp/recipe-check."""
-import re,asyncio,glob,os,subprocess,sys
+import re,asyncio,glob,json,os,subprocess,sys
 from playwright.async_api import async_playwright
 SITE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else ".");OUT="/tmp/recipe-check/";os.makedirs(OUT,exist_ok=True)
-pages=sys.argv[2:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(SITE+"/*.html") if 'id="data"' in open(f,encoding="utf-8").read())
+recipes=sorted(os.path.basename(f)[:-5] for f in glob.glob(SITE+"/*.html") if 'id="data"' in open(f,encoding="utf-8").read())
+pages=sys.argv[2:] or recipes+["index","tips"]
+# Amounts stuck to a word: "30gbutter", "with30 g", "30 gbutter". Words are checked against the ones the recipes use, so "1 garlic" is fine.
+UNITS="g|kg|oz|lb|ml|L|mm|cm|min|h|s"
+def words():
+    w=set()
+    for n in recipes:
+        d=json.loads(re.search(r'id="data">(.*?)</script>',open(f"{SITE}/{n}.html",encoding="utf-8").read(),re.S).group(1))
+        s=" ".join(x for k in("I","S") for g in d[k] for r in g[1:] for x in r)
+        w|=set(re.findall(r"[a-zà-ÿ]{3,}",re.sub(r"<[^>]+>|(?:\{[\d.]+\}|\d)[ \u00a0]?\S+"," ",s).lower()))
+    return w
+WORDS=words()
+def stuck(texts):
+    bad=[]
+    for s in texts:
+        s=s.replace("\u2060","").replace("\u00a0"," ")
+        bad+=[s[max(0,m.start()-12):m.end()+12] for m in re.finditer(r"\d[A-Za-zÀ-ÿ]|°[CF][A-Za-zÀ-ÿ]|(?<![A-Za-z])(?!v\d)[A-Za-zÀ-ÿ]+\d",s)]
+        bad+=[m.group(0) for m in re.finditer(r"\d ("+UNITS+r")([a-zà-ÿ]{3,})",s) if m.group(2) in WORDS and m.group(1)+m.group(2) not in WORDS]
+    return bad
+TEXTS='()=>[...document.querySelectorAll("h1,h2,h3,h4,p,li,dt,dd,label span,label b,.facts span,.dish span,.tiles b")].filter(e=>!e.matches(".facts")&&!e.querySelector("p,li,span.mk")).map(e=>e.textContent)'
+BLANK='()=>[...document.querySelectorAll("#ing label")].filter(l=>!l.querySelector("span").textContent.trim()||!l.querySelector("b").textContent.trim()).map(l=>l.textContent.trim()||"(all blank)")'
 LAB='''async()=>{await document.fonts.load("70px Marker");const svg=document.querySelector("svg.art");if(!svg)return[];const im=svg.querySelector("image"),vb=svg.viewBox.baseVal,i=new Image();i.src=im.getAttribute("href");await i.decode();
 const mk=()=>{const c=document.createElement("canvas");c.width=vb.width;c.height=vb.height;const g=c.getContext("2d");g.translate(-vb.x,-vb.y);return g};const a=mk();a.drawImage(i,0,0,+im.getAttribute("width"),+im.getAttribute("height"));const A=a.getImageData(0,0,vb.width,vb.height).data,bad=[];
 for(const t of svg.querySelectorAll("text")){const c=mk(),x=+t.getAttribute("x"),y=+t.getAttribute("y"),d=+t.getAttribute("transform").match(/rotate\\(([-\\d.]+)/)[1]*Math.PI/180;c.translate(x,y);c.rotate(d);c.textAlign=t.getAttribute("text-anchor")||"start";c.font=getComputedStyle(t).fontSize+" Marker";c.fillText(t.textContent,0,0);const T=c.getImageData(0,0,vb.width,vb.height).data;let ink=0,on=0,edge=0;for(let k=3;k<T.length;k+=4)if(T[k]>100){ink++;if(A[k]>60)on++;const q=k>>2,px=q%vb.width,py=q/vb.width|0;if(px<2||px>vb.width-3||py<2||py>vb.height-3)edge++}if(on||edge)bad.push(t.textContent+": "+Math.round(100*on/ink)+"% on the drawing"+(edge?", cut at the edge":""))}return bad}'''
@@ -11,6 +31,26 @@ fails=0
 def ok(name,good,info=""):
     global fails
     if not good:fails+=1;print("  FAIL",name,info)
+# Every card works, every tile and button shows what it says, no dead links.
+async def links(pg):
+    hrefs=await pg.evaluate('()=>[...document.querySelectorAll("a[href]")].map(a=>a.getAttribute("href"))')
+    dead=[h for h in hrefs if not h.startswith(("http","#","mailto:")) and not os.path.exists(f"{SITE}/{h.split('#')[0].split('?')[0]}")]
+    ok("dead links",not dead,dead[:4])
+    gone=await pg.evaluate('()=>[...document.querySelectorAll("a[href^=\'#\']")].map(a=>a.getAttribute("href").slice(1)).filter(i=>!document.getElementById(i))');ok("links on the page",not gone,gone)
+async def home(pg):
+    await links(pg)
+    bad=await pg.evaluate("""async()=>{const b=[];for(const a of document.querySelectorAll(".dish")){const n=a.querySelector(".mk")?.textContent.trim(),s=a.querySelector(".small")?.textContent||"",i=a.querySelector("img");if(!n)b.push(a.getAttribute("href")+": no name");if(!/^[1-9]\\d* ingredients?, \\S/.test(s))b.push(n+": "+s);if(i){i.loading="eager";await i.decode().catch(()=>b.push(n+": no picture"))}}return b}""");ok("cards",not bad,bad[:4])
+    got=await pg.evaluate('()=>[...document.querySelectorAll("#shelf a,#plans a")].map(a=>a.getAttribute("href").replace(".html",""))');ok("every recipe is listed once",sorted(got)==recipes,sorted(set(got)^set(recipes)))
+    see=lambda q:pg.evaluate(f"[...document.querySelectorAll('{q}')].filter(a=>a.offsetParent).length")
+    for b in await pg.locator(".tiles button").all():
+        t=" ".join((await b.inner_text()).split());m=int(re.search(r"(\d+) (?:recipes?|not cooked yet)$",t).group(1));await b.click();s,d=await see("#shelf a"),await see("#plans a")
+        ok("tile "+t,(d==m and s==0 and await pg.locator("#bare").is_visible()) if t.endswith("not cooked yet") else s==m,(s,d));ok("drafts for "+t,(d>0)!=(await pg.locator("#none").is_visible()),d)
+    for b in await pg.locator(".chips button").all():
+        t=await b.inner_text();await b.click();ok("button "+t,await see("#plans a")>0)
+async def tips(pg):
+    await links(pg)
+    bad=await pg.evaluate('()=>[...document.querySelectorAll(".tg")].flatMap(g=>{const t=[...g.querySelectorAll("dl>div")];return(t.length&&g.querySelector("h2").textContent.trim()?[]:["empty group"]).concat(t.filter(d=>!d.querySelector("dt")?.textContent.trim()||!d.querySelector("dd")?.textContent.trim()).map(d=>d.textContent||"blank tip"))})');n=await pg.locator(".tg dt").count()
+    ok("tips",n>0 and not bad,bad[:4]);ok("credit for the video",await pg.locator(".credit a").count()>0)
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome"),args=["--no-sandbox"])
@@ -19,13 +59,15 @@ async def main():
         print(n,size);cx=await b.new_context(viewport={"width":w,"height":h},accept_downloads=True);pg=await cx.new_page();errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
         await pg.goto(f"http://127.0.0.1:8137/{n}.html");await pg.wait_for_timeout(300);await pg.add_style_tag(content="html{scroll-behavior:auto!important}")
         bad=await pg.evaluate(LAB);ok("labels",not bad,bad);ok("sideways scroll",await pg.evaluate("document.documentElement.scrollWidth")==w);await pg.screenshot(path=f"{OUT}{n}-{size}-top.png")
+        if n in("index","tips"):await(home if n=="index" else tips)(pg);ok("amounts stuck to a word",not(x:=stuck(await pg.evaluate(TEXTS))),x[:4]);ok("script errors",not errs,errs);await cx.close();continue
+        x=await pg.evaluate(BLANK);ok("blank ingredient",not x,x);x=stuck(await pg.evaluate(TEXTS));ok("amounts stuck to a word",not x,x[:4])
         for a in await pg.locator('header nav a[href^="#"]').all():
           if await a.is_visible():
             i=(await a.get_attribute("href"))[1:];await a.click();await pg.wait_for_timeout(80);r=await pg.evaluate(f"[document.getElementById('{i}').getBoundingClientRect().top,document.querySelector('header').getBoundingClientRect().bottom]");ok("link #"+i,r[0]>=r[1]-1,r)
         if await pg.locator("#steps .pt").count()==0:ok("Purpose, Tips and notes",False,"missing");await cx.close();continue
         await pg.locator('#steps [data-o="note"]').first.click();await pg.keyboard.type("test note");ok("collapse all shows",await pg.locator(".mrow .all").is_visible());await pg.locator(".mrow .all").click();ok("collapse all works",await pg.locator("#steps textarea,.slip").count()==0)
         await pg.reload();ok("note kept after reload",await pg.locator('#steps [data-o="note"]').first.inner_text()=="Your note")
-        txt="document.querySelector('main').textContent";was=await pg.evaluate(txt);await pg.click('[data-u="oz"]');now=await pg.evaluate(txt);left=[m.group(0) for m in re.finditer(r"([\d.]+)[ \u00a0]g\b",now) if float(m.group(1))>=1];ok("oz and °F",not left and "°C" not in now.replace("g, °C",""),left[:4]);await pg.click('[data-u="g"]');ok("back to g and °C",await pg.evaluate(txt)==was)
+        txt="document.querySelector('main').textContent";was=await pg.evaluate(txt);await pg.click('[data-u="oz"]');now=await pg.evaluate(txt);left=[m.group(0) for m in re.finditer(r"([\d.]+)[ \u00a0]g\b",now) if float(m.group(1))>=1];ok("oz and °F",not left and "°C" not in now.replace("g, °C",""),left[:4]);x=stuck(await pg.evaluate(TEXTS));ok("amounts stuck to a word, oz",not x,x[:4]);await pg.click('[data-u="g"]');ok("back to g and °C",await pg.evaluate(txt)==was)
         await pg.click("#start");steps=await pg.evaluate("JSON.parse(document.getElementById('data').textContent).S.flatMap(g=>g.slice(1)).length");timed=False
         for s in range(steps):
           for o in("0","1"):

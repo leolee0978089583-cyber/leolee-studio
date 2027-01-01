@@ -20,7 +20,7 @@ const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus','akadashi
 ['Drinks','matcha-latte',['matcha-latte','sicilian-coffee'],['mulled-zinfandel']],
 ['Sweets','creme-brulee',['creme-brulee','rice-pudding'],['brown-butter-banana-bread','piped-butter-cookies','apple-oatmeal-cookies']],
 ['Garnishes','basil-oil',['basil-oil','garlic-chips','raspberry-gel','pickled-shallot'],['ginger-scallion-dip','pickled-lemon']],
-['Sauces and stocks','veal-stock',[],['veal-stock','peppercorn-sauce','red-wine-sauce']]];
+['Sauces and stocks','veal-stock',[],['veal-stock','roast-chicken-stock','blended-consomme','ice-filtered-consomme','peppercorn-sauce','red-wine-sauce']]];
 if(frozen.length||frozenDrafts.length)C.push(['Frozen',(frozen[0]||frozenDrafts[0]).id,frozen.map(d=>d.id),frozenDrafts.map(d=>d.id)]);
 const ALL='donburi'; // the picture on the "All recipes" tile
 
