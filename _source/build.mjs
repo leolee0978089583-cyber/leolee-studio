@@ -1,5 +1,6 @@
 // Builds leolee.studio. From the repository's main folder:  node _source/build.mjs
 // Writes the pages there. To look first:  node _source/build.mjs --preview <folder>
+// Only the frozen desserts, as a private site for the Gelato Studio project:  node _source/build.mjs --preview <folder> --only-frozen
 import fs from 'fs';import path from 'path';import {createHash} from 'crypto';import {fileURLToPath} from 'url';
 import {recipes} from './recipes/recipes.mjs';
 import {drafts} from './drafts/drafts.mjs';
@@ -11,13 +12,14 @@ import {menu} from './menu.mjs';
 import {inspiration,moved,enjoy} from './inspiration.mjs';
 import {balance,support,noteFor} from './balance.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.join(here,'..');
-const pv=process.argv.indexOf('--preview'),preview=pv>0,out=preview?path.resolve(process.argv[pv+1]):root;
+const pv=process.argv.indexOf('--preview'),preview=pv>0,out=preview?path.resolve(process.argv[pv+1]):root,only=process.argv.includes('--only-frozen');
+if(only&&!preview)throw Error('--only-frozen needs --preview <folder>, so it never lands on leolee.studio');
 fs.mkdirSync(out,{recursive:true});
-const D=[...recipes,...frozen],DRAFTS=[...drafts,...frozenDrafts.map(d=>({...d,kind:'Frozen'}))].sort((a,b)=>new Date(b.draft)-new Date(a.draft)||a.title.localeCompare(b.title));
+const D=[...(only?[]:recipes),...frozen],DRAFTS=[...(only?[]:drafts),...frozenDrafts.map(d=>({...d,kind:'Frozen'}))].sort((a,b)=>new Date(b.draft)-new Date(a.draft)||a.title.localeCompare(b.title));
 
 // A collection with nothing cooked yet still gets a tile. It counts its drafts instead. From eight collections on, the tiles go in two rows.
 // The collections on the All recipes page: name, the dish whose picture stands for it, the cooked dishes in it, and the drafts in it.
-const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus'],['goat-cheese-danbing','octopus-terrine']],
+const C=only?[]:[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus'],['goat-cheese-danbing','octopus-terrine']],
 ['Soups','golden-soup',['golden-soup','akadashi-bordelaise','sake-clam-soup'],['maitake-akadashi']],
 ['Beef','ny-strip',['ny-strip','beurre-blanc','tartare','donburi','reverse-sear-ribeye','wagyu-two-ways'],['beef-wellington','beef-tendon-oden']],
 ['Seafood','bonito-crudo',['bonito-crudo','miso-black-cod','salmon-ochazuke'],['rockfish-mosaic','coconut-curry-salmon','king-salmon-confit','koji-calamari']],
@@ -28,8 +30,8 @@ const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus'],['goat-c
 ['Garnishes','basil-oil',['basil-oil','garlic-chips','raspberry-gel','pickled-shallot','tomato-oil'],['ginger-scallion-dip','pickled-lemon','pickled-kumquat']],
 ['Sauces and stocks','veal-stock',['soy-pan-sauce'],['dashi','veal-stock','roast-chicken-stock','blended-consomme','ice-filtered-consomme','peppercorn-sauce','red-wine-sauce']]];
 if(frozen.length||frozenDrafts.length)C.push(['Frozen',(frozen[0]||frozenDrafts[0]).id,frozen.map(d=>d.id),frozenDrafts.map(d=>d.id)]);
-const ALL='donburi'; // the picture on the "All recipes" tile
-const FRONT=['ny-strip','bonito-crudo','seafood-pasta','tartare','pizzetta','matcha-latte','piped-butter-cookies']; // the homepage: the first one is the big one
+const ALL=only?(frozen[0]||frozenDrafts[0]).id:'donburi'; // the picture on the "All recipes" tile
+const FRONT=only?[...frozen,...frozenDrafts].slice(0,7).map(d=>d.id):['ny-strip','bonito-crudo','seafood-pasta','tartare','pizzetta','matcha-latte','piped-butter-cookies']; // the homepage: the first one is the big one
 const IG='<a href="https://www.instagram.com/ymlee616/">@ymlee616</a>';
 // A visitor counter. Paste the one line of code from the counter's own site between the quotes, and every page gets it, with the privacy line in the footer.
 const COUNTER='';
@@ -47,7 +49,7 @@ for(const d of DRAFTS)if(isNaN(new Date(d.draft)))throw Error('No draft date: '+
 for(const d of [...D,...DRAFTS]){const t=d.S.flatMap(g=>g.slice(1)).map(x=>x[0]);if(new Set(t).size<t.length)throw Error('Two steps share a title: '+d.id);for(const k in d.N||{})if(!t[k-1])throw Error(`No step ${k} in ${d.id}`)}
 for(const c of C){for(const i of c[2])if(!ids.includes(i))throw Error('Unknown dish in '+c[0]+': '+i);for(const i of c[3])if(!DRAFTS.some(d=>d.id===i))throw Error('Unknown draft in '+c[0]+': '+i)}
 for(const d of [...D,...DRAFTS])if(!C.some(c=>c[2].includes(d.id)||c[3].includes(d.id)))throw Error('In no collection: '+d.id);
-for(const i of FRONT)if(!ids.includes(i))throw Error('Not a cooked dish, so not for the homepage: '+i);
+if(!only)for(const i of FRONT)if(!ids.includes(i))throw Error('Not a cooked dish, so not for the homepage: '+i);
 for(const d of [...D,...DRAFTS])if(!d.al)throw Error('No allergen line: '+d.id);
 // Under the description: where the idea came from, and what to enjoy. One pale card.
 const more=d=>d.insp||d.enjoy?`\n<div class="more"><button type="button" aria-expanded="false" aria-controls="insp">${d.insp?'Inspiration':'What to enjoy'}</button><div class="card" id="insp" hidden>${d.insp?`<p>${nb(d.insp)}</p>`:''}${d.enjoy?`<p>${d.insp?'<b>What to enjoy.</b> ':''}${nb(d.enjoy)}</p>`:''}</div></div>`:'';
@@ -62,10 +64,10 @@ timed&&['Time it.','Tap a green time and it counts down. You can run several. Ke
 // The sketch: every name opens its note, one at a time. What the sketch doesn't name is listed under the open note.
 const notes=d=>{if(!d.notes)return'';const at=d.L.map(l=>noteFor(d.id,l[0],d.notes)),also=d.notes.map((x,i)=>i).filter(i=>!at.includes(i));
 return`<div class="bite"><p class="small">Tap a name to see what it does.</p>${d.notes.map(([n,j],i)=>`<div class="card" id="n${i}" hidden><p><b>${n}</b>${nb(j)}</p></div>`).join('')}${also.length?`<div class="also" hidden><span>Not in the sketch:</span>${also.map(i=>`<button type="button" aria-expanded="false" aria-controls="n${i}">${d.notes[i][0]}</button>`).join('')}</div>`:''}</div>`};
-for(const i in balance){if(![...D,...DRAFTS].some(d=>d.id===i))throw Error('Flavor balance for a dish that isn’t here: '+i);if(balance[i].length<3||balance[i].length>6||balance[i].some(x=>x.length!==2))throw Error('Flavor balance needs three to six lines of name|job: '+i);balance[i].forEach(([n,j],x)=>{const c=j.match(/[.!?](?= |$)/g)?.length||0;if(/\d\s?(g|kg|ml|°C)\b|\d\s?°C/.test(j))throw Error(`Flavor balance: no amounts: ${i}, ${n}`);if(c<(x?2:3)||c>4)throw Error(`Flavor balance: the lead needs three or four sentences, the rest two to four: ${i}, ${n}`)})}
+if(!only)for(const i in balance){if(![...D,...DRAFTS].some(d=>d.id===i))throw Error('Sketch notes for a dish that isn’t here: '+i);if(balance[i].length<3||balance[i].length>6||balance[i].some(x=>x.length!==2))throw Error('Sketch notes: three to six main characters, as name|what it does: '+i);balance[i].forEach(([n,j],x)=>{const c=j.match(/[.!?](?= |$)/g)?.length||0;if(/\d\s?(g|kg|ml|°C)\b|\d\s?°C/.test(j))throw Error(`Sketch note: no amounts: ${i}, ${n}`);if(c<(x?2:3)||c>4)throw Error(`Sketch note: the lead needs three or four sentences, the rest two to four: ${i}, ${n}`)})}
 for(const i in support){if(!balance[i])throw Error('Supporting notes for a dish with no main ones: '+i);support[i].forEach(([n,j])=>{const c=j?.match(/[.!?](?= |$)/g)?.length||0;if(c<1||c>3)throw Error(`Supporting note needs one to three sentences: ${i}, ${n}`)})}
-for(const d of [...D,...DRAFTS]){d.balance||=balance[d.id];d.enjoy||=enjoy[d.id];if(!d.balance)continue;d.notes=[...d.balance,...(support[d.id]||[])];if(!d.L?.length)throw Error('No names in the sketch: '+d.id);for(const l of d.L)if(noteFor(d.id,l[0],d.notes)<0)throw Error(`“${l[0]}” in the sketch has no note: ${d.id}`);for(const x of support[d.id]||[])if(!d.L.some(l=>d.notes[noteFor(d.id,l[0],d.notes)]===x))throw Error(`Supporting note with no name in the sketch: ${d.id}, ${x[0]}`);if(!d.enjoy)throw Error('Say what to enjoy: '+d.id)}
-for(const i in inspiration)if(![...D,...DRAFTS].some(d=>d.id===i))throw Error('Inspiration for a dish that isn’t here: '+i);
+for(const d of [...D,...DRAFTS]){d.balance||=balance[d.id];d.enjoy||=enjoy[d.id];if(!d.balance)continue;d.notes=[...d.balance,...(d.support||=support[d.id]||[])];if(!d.L?.length)throw Error('No names in the sketch: '+d.id);for(const l of d.L)if(noteFor(d.id,l[0],d.notes)<0)throw Error(`“${l[0]}” in the sketch has no note: ${d.id}`);for(const x of d.support)if(!d.L.some(l=>d.notes[noteFor(d.id,l[0],d.notes)]===x))throw Error(`Supporting note with no name in the sketch: ${d.id}, ${x[0]}`);if(!d.enjoy)throw Error('Say what to enjoy: '+d.id)}
+if(!only)for(const i in inspiration)if(![...D,...DRAFTS].some(d=>d.id===i))throw Error('Inspiration for a dish that isn’t here: '+i);
 for(const d of [...D,...DRAFTS]){d.insp||=inspiration[d.id];if(moved.includes(d.id))d.story=d.story.filter(x=>x[0]!=='Where it came from')}
 // The menu line under the title. A frozen dessert can carry its own, as `menu` in its recipe.
 for(const d of [...D,...DRAFTS]){d.menu||=menu[d.id];if(!d.menu){const f=[...frozen,...frozenDrafts].some(x=>x.id===d.id);if(!f)throw Error('No menu line: '+d.id);console.warn('No menu line yet: '+d.id)}}
@@ -88,7 +90,9 @@ ${data?`<script type="application/ld+json">${JSON.stringify(data).replace(/</g,'
 `:''}`}<link rel="stylesheet" href="${ver('site.css')}"></head>`;
 const foot=`<footer><div class="w"><a class="mk" href="index.html">Leo Lee</a><span>Instagram ${IG}</span><span>g and °C, or switch to oz and °F.${COUNTER?' This site counts visits. No cookies, and nothing about who you are.':''}</span></div></footer>
 <script>{const b=document.querySelector('header'),f=()=>b.classList.toggle('on',scrollY>4);addEventListener('scroll',f,{passive:true});f()}</script>${COUNTER}`;
-const write=(f,t)=>fs.writeFileSync(path.join(out,f),t);
+// The private gelato site: never listed by search engines, says what it is, and links to the public site for anything it doesn't have.
+const privately=h=>{const mine=new Set(['index','recipes','tips',...D.map(d=>d.id),...DRAFTS.map(d=>d.id)]);return h.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>').replace('<title>Leo Lee, recipes','<title>Gelato Studio, private').replace(/(<section class="about" id="about"><h2>About<\/h2><div>).*?(<\/div><\/section>)/s,'$1<p>Private. Frozen desserts I’m working on.</p>$2').replace(/>All \d+ recipes<\/a>/,'>All desserts</a>').replace(/href="([a-z0-9-]+)\.html/g,(m,x)=>mine.has(x)?m:`href="https://leolee.studio/${x}.html`)};
+const write=(f,t)=>{if(only)t=privately(t);return fs.writeFileSync(path.join(out,f),t)};
 
 // What search engines read: the recipe again, with every part labeled. Cooked dishes only, because a draft isn't tested.
 const plain=s=>nb(s).replace(/<[^>]+>/g,'').replace(/\{([\d.]+)\}/g,'$1').replace(/\[\d+\|(.+?)\]/g,'$1').replace(/\*(.+?)\*/g,'$1').replace(/\u2060/g,'').replace(/\u00a0/g,' ');
@@ -123,7 +127,8 @@ write(d.id+'.html',head(d.title+(d.draft?' (not cooked yet)':'')+', Leo Lee',pla
 const IDX=Object.fromEntries([...D,...DRAFTS].map(d=>{const c=C.find(c=>c[2].includes(d.id)||c[3].includes(d.id))[0],s=tags[d.id]||(c==='Frozen'?'frozen dessert gelato sorbet':'');if(!s)throw Error('No search tags: '+d.id);
  const m=mins(d.time),quick=m&&m<=30&&!/plus|waiting|known|h\b/.test(d.time)?' 30 min less quick fast easy':'',i=[...new Set(d.I.flatMap(g=>g.slice(1)).map(([a])=>a.replace(/<[^>]+>/g,'').replace(/\s*\([^)]*\)/g,'').split(',')[0].trim()))].filter(a=>!skip.test(a));
  return[d.id,{t:d.title,s:c+' '+s+quick,i:i.map(a=>{const x=also.filter(([re])=>re.test(a.toLowerCase())).map(z=>z[1]).join(' ');const n=proper.test(a)?a:a[0].toLowerCase()+a.slice(1);return x?[n,x]:[n]})}]}));
-for(const w of tries){const l=w.toLowerCase().replace(' or','').split(' ');if(!Object.values(IDX).some(r=>l.every(x=>JSON.stringify(r).toLowerCase().includes(x))))throw Error('This search shortcut finds nothing: '+w)}
+const shortcuts=only?[]:tries;
+for(const w of shortcuts){const l=w.toLowerCase().replace(' or','').split(' ');if(!Object.values(IDX).some(r=>l.every(x=>JSON.stringify(r).toLowerCase().includes(x))))throw Error('This search shortcut finds nothing: '+w)}
 // The tiles at the top filter both lists. The chips under "Not cooked yet" only filter that one.
 const W=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'],num=n=>{const s=W[n]||String(n);return s[0].toUpperCase()+s.slice(1)};
 const card=(id,big)=>{const d=by[id]||DRAFTS.find(x=>x.id===id);return `<a class="dish${big?' big':''}" href="${id}.html"><img class="art" src="${d.img}" width="${d.iw}" height="${d.ih}"${big?'':' loading="lazy"'} alt="Pastel sketch: ${d.alt}"><span class="mk">${nt(d.title)}</span><span class="small">${d.count} ingredients, ${nb(d.time)}</span></a>`};
@@ -146,7 +151,7 @@ write('recipes.html',head('All recipes, Leo Lee',`Search ${D.length} dishes I’
 <main class="w">
 <h1 style="position:absolute;clip-path:inset(50%)">All recipes</h1>
 <section id="find"><form role="search"><label for="q">Search by ingredient or style</label><div class="sb"><input id="q" type="search" placeholder="squid, miso, Italian" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button type="button" id="clear" hidden>Clear</button></div></form>
-<div class="chips" id="tries" role="group" aria-label="Try a style">${tries.map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('')}</div><p id="found" role="status"></p></section>
+<div class="chips" id="tries" role="group" aria-label="Try a style">${shortcuts.map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('')}</div><p id="found" role="status"></p></section>
 <section id="recipes"><h2 id="h-rec">Collections</h2>
 <div class="tiles${C.length>7?' two':''}" style="--n:${C.length>7?Math.ceil((C.length+1)/2):C.length+1}"><button aria-pressed="true" data-c="all"><img class="art" src="${ALL}.webp" loading="lazy" alt=""><span><b>All recipes</b>${D.length} recipes</span></button>${C.map(([n,i,l],k)=>`<button aria-pressed="false" data-c="${k}">${fs.existsSync(path.join(root,i+'.webp'))?`<img class="art" src="${i}.webp" loading="lazy" alt="">`:''}<span><b>${n}</b>${l.length?`${l.length} ${l.length==1?'recipe':'recipes'}`:`${C[k][3].length} not cooked yet`}</span></button>`).join('')}</div>
 <div id="shelf" aria-live="polite">${C.flatMap(c=>c[2].map(i=>by[i])).map(d=>card(d.id).replace('<a ',`<a data-in="${C.findIndex(c=>c[2].includes(d.id))}" `)).join('')}</div><p class="none" id="bare" hidden></p></section>

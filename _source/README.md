@@ -5,6 +5,7 @@ The website is the files in the main folder. One script writes the pages, so cha
 ```
 node _source/build.mjs                      # rebuilds the site
 node _source/build.mjs --preview <folder>   # writes a copy to look at first
+node _source/build.mjs --preview <folder> --only-frozen   # only the frozen desserts, for the Gelato Studio project
 ```
 
 Run it from the main folder. Needs Node 18 or newer, nothing else.
@@ -17,11 +18,23 @@ Run it from the main folder. Needs Node 18 or newer, nothing else.
 | `tips.mjs` | The Kitchen tips page. A tip’s third part is extra words for its search box, never shown. The search itself is `tips.js` | R&D Kitchen project |
 | `search.mjs` | Style words, other names for ingredients, and the shortcuts under the search box | R&D Kitchen project |
 | `menu.mjs` | The line under each title: main ingredient first, two to four names, one line on a small phone. A frozen dessert can carry its own instead, as `menu:'milk · vanilla'` in its recipe | R&D Kitchen project |
-| `inspiration.mjs` | Opens under the title. `inspiration`: where the idea came from, one or two sentences. Only what Leo said, never a guess. A dish without one is fine. `enjoy`: what to pay attention to when you eat it. Every dish with notes in its sketch has one. A frozen dessert can carry its own, as `insp` and `enjoy` | R&D Kitchen project |
-| `balance.mjs` | The note behind every name in the sketch. `B`: main characters, what each one does for the dish. `SUPPORT`: secondary things, which can be there for the look. `AT`: which note a sketch name opens, when the words differ. The build stops if a name has no note. No amounts. Never invent how it tasted | R&D Kitchen project |
-| `build.mjs`, `../site.css`, `../recipe.js`, `../search.js` | Page design, shared by everything | R&D Kitchen project |
+| `inspiration.mjs` | Opens under the title. `inspiration`: where the idea came from, one or two sentences. Only what Leo said, never a guess. A dish without one is fine. `enjoy`: what to pay attention to when you eat it. Every dish with notes in its sketch has one. A frozen dessert carries its own, as `insp` and `enjoy` | R&D Kitchen project |
+| `balance.mjs` | The note behind every name in the sketch. `B`: main characters, what each one does for the dish. `SUPPORT`: secondary things, which can be there for the look. `AT`: which note a sketch name opens, when the words differ. The build stops if a name has no note. No amounts. Never invent how it tasted. A frozen dessert carries its own, as `balance` and `support` | R&D Kitchen project |
+| `build.mjs`, `../site.css`, `../recipe.js`, `../search.js`, `../tips.js` | Page design, shared by everything. “How to use this page” is `how` in `build.mjs`. When a tool on the page changes, change its line there too | R&D Kitchen project |
 | `painter/` | The scripts that draw the plates | shared |
 | `og.py` | Makes the picture for shared links | shared |
+
+## Everything a new dish needs
+
+1. The recipe itself, in `recipes.mjs` or `drafts.mjs`, with `al` (the allergens).
+2. Its collection: the list `C` in `build.mjs`.
+3. Style words in `search.mjs`.
+4. A menu line in `menu.mjs`.
+5. A picture with names on it (`L`), and a note for every name in `balance.mjs`. Not for basics like oils, pickles and stocks.
+6. “What to enjoy” in `inspiration.mjs`, and an inspiration line if Leo said where the idea came from.
+7. The link picture: `python3 _source/og.py dish-id`.
+
+The build stops when 1 to 4 are missing, when a name has no note, or when a dish with notes doesn't say what to enjoy. It can't tell that a new dish has no notes at all, so check that yourself.
 
 ## One format for every recipe
 
@@ -64,7 +77,7 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 
 **Plate labels** sit on the paper, never on the plate. `vb:[x,y,width,height]` adds paper around the picture, for example `vb:[-140,-40,1800,1260]`. Each label in `L` is `['word',x,y,tilt, arrow start x,y, arrow tip x,y]`. Add `'end'` when x is the right edge of the word, then `[x,y]` to bend the arrow yourself. Copy the NY strip.
 
-**Check the pages:** `python3 _source/check.py .` or, for one page, `python3 _source/check.py . ny-strip`. With no page named, it also checks the homepage (`index`), all recipes (`recipes`) and the tips page (`tips`). It opens them at four sizes and tests that the top bar stays when you scroll, that no title runs into its picture, that the front dishes sit in two rows of three, in line, on one laptop screen, and then labels, links, notes, timers, the units switch, the notes file, blank ingredient names, and amounts stuck to the next word. Needs Python with playwright, and Chrome.
+**Check the pages:** `python3 _source/check.py .` or, for one page, `python3 _source/check.py . ny-strip`. With no page named, it also checks the homepage (`index`), all recipes (`recipes`) and the tips page (`tips`). It opens them at four sizes and tests that the top bar stays when you scroll, that no title runs into its picture, that the front dishes sit in two rows of three, in line, on one laptop screen, and then labels, links, sketch notes, Inspiration, How to use this page, Copy recipe, both searches, notes, timers, the units switch, the notes file, blank ingredient names, stray brackets, and amounts stuck to the next word. It takes about 15 minutes. To go faster, name the pages and run a few parts side by side, each with its own port: `PORT=8141 python3 _source/check.py . ny-strip donburi`. Needs Python with playwright, and Chrome.
 
 **Before pushing:** `git pull` first, look at the preview on a phone and a computer, and get Leo's yes. Pushing to `main` puts it live in about a minute. Never delete `CNAME`; it connects the domain. Everything in this folder is public, so no photos, addresses or private notes.
 

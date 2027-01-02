@@ -2,7 +2,7 @@
 
 This folder belongs to the Gelato Studio project. Nothing else in the repository needs to change to add a dessert.
 
-- **Made it:** add an object to `recipes.mjs`. The Frozen collection appears on the homepage with the first one.
+- **Made it:** add an object to `recipes.mjs`. The Frozen collection appears on the All recipes page with the first one.
 - **Not made yet:** add the same kind of object to `drafts.mjs`, with `draft:'31 December 2026'` in place of `ver`, `cooked` and `times`. Draw a picture for it too. Without one, its card and the Frozen tile are blank. It joins the "Not cooked yet" list, marked Frozen.
 - **Made one that was a draft:** move its object from `drafts.mjs` to `recipes.mjs`.
 
@@ -18,6 +18,11 @@ export const recipes=[
  time:'40 min, plus a night in the fridge',
  yours:1,                        // drawn from Leo's photo; leave out if there is no photo yet
  sub:'One or two sentences: what it is and what makes it good.',
+ menu:'milk · honey · sea salt',  // the line under the title: main ingredient first, two to four names, all in the recipe
+ insp:'Where the idea came from, in one or two sentences.', // only what Leo said, never a guess; leave it out if he didn't
+ enjoy:'What to pay attention to when you eat it, in one to three short sentences.',
+ balance:[['Milk','The main character. What it tastes like. What it does for the rest.'],['Honey','Two to four sentences.'],['Sea salt','Two to four sentences.']],
+ support:[['Mint','One to three sentences. Being there for the color is a fine reason.']], // leave it out if there is none
  facts:[['Day before','cook and chill the base'],['On the day','about 40 min']],
  alt:'a plain description of the picture',
  L:[['label',100,120,-4,300,150,520,420]], // text, x, y, tilt, arrow start x y, arrow tip x y; picture counted as 1500 wide
@@ -31,6 +36,8 @@ export const recipes=[
  next:[['Direction','What to change, and why.']]},
 ];
 ```
+
+**Notes in the sketch.** Tap a name in the sketch and its note opens, so every name in `L` needs one in `balance` or `support`, with the same word in it. Main characters go in `balance`, three to six of them, the lead first. Notes with no name in the sketch show up after “Not in the sketch:”. No amounts, and never invent how it tasted. A dessert with notes also needs `enjoy`, or the build stops.
 
 `N:{1:['why the step matters','the one thing to watch']}` adds Purpose and Tips by step number. Leave it out if there's nothing real to say.
 
