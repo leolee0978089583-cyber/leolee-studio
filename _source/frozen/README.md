@@ -25,7 +25,7 @@ export const recipes=[
  support:[['Mint','One to three sentences. Being there for the color is a fine reason.']], // leave it out if there is none
  facts:[['Day before','cook and chill the base'],['On the day','about 40 min']],
  alt:'a plain description of the picture',
- L:[['label',100,120,-4,300,150,520,420]], // text, x, y, tilt, arrow start x y, arrow tip x y; picture counted as 1500 wide
+ L:[['honey',100,120,-4,300,150,520,420],['mint',1100,120,-4,1090,150,900,420]], // text, x, y, tilt, arrow start x y, arrow tip x y; picture counted as 1500 wide
  al:'Milk.',                     // required: the allergens, or the builder stops. 'None of the major allergens.' if there are none
  warn:'',                        // only for a real hazard, like raw egg or alcohol
  note:'',                        // anything not certain
@@ -37,7 +37,7 @@ export const recipes=[
 ];
 ```
 
-**Notes in the sketch.** Tap a name in the sketch and its note opens, so every name in `L` needs one in `balance` or `support`, with the same word in it. Main characters go in `balance`, three to six of them, the lead first. Notes with no name in the sketch show up after “Not in the sketch:”. No amounts, and never invent how it tasted. A dessert with notes also needs `enjoy`, or the build stops.
+**Notes in the sketch.** Tap a name in the sketch and its note opens, so every name in `L` needs one in `balance` or `support`, with the same word in it. Main characters go in `balance`, three to six of them, the lead first. A main character with no name in the sketch shows up after “Not in the sketch:”. A supporting one needs its name in the sketch, or the build stops. No amounts, and never invent how it tasted. A dessert with notes also needs `enjoy`, or the build stops.
 
 `N:{1:['why the step matters','the one thing to watch']}` adds Purpose and Tips by step number. Leave it out if there's nothing real to say.
 
