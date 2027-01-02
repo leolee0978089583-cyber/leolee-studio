@@ -161,9 +161,10 @@ header .glass{display:flex;align-items:center;justify-content:center;min-width:3
 /* Search on the Tips page */
 #tfind{padding-bottom:clamp(28px,4vw,44px)}#tfind label{font-size:19px;font-weight:650}#tfind .sb{margin-top:10px}#tfind .chips{margin-top:14px}.tg[hidden],.tg dl>div[hidden]{display:none}
 /* Inspiration under the title, and a note behind every name in the sketch. Closed until you tap, one pale card at a time */
-.hero .more{margin-top:12px;max-width:31em;text-align:left}.more button,.also button{border:0;padding:0;background:none;min-height:40px;min-width:0;font-size:17px;font-weight:650;color:var(--oilink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}.more button[aria-expanded=true],.also button[aria-expanded=true]{color:var(--ink);text-decoration-thickness:3px}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}.hero .act+.card{max-width:34em;margin-top:12px}#how p+p{margin-top:8px}#how button{margin-top:12px;padding:0 16px;font-size:16px;font-weight:650}#how .say{margin:0 0 0 12px!important;display:inline}
+.hero .more{margin-top:12px;max-width:31em;text-align:left}.more button,.also button,.how{border:0;padding:0;background:none;min-height:40px;min-width:0;font-size:17px;font-weight:650;color:var(--oilink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}.more button[aria-expanded=true],.also button[aria-expanded=true],.how[aria-expanded=true]{color:var(--ink);text-decoration-thickness:3px}
 .hero .card{background:var(--card);text-align:left;border-radius:6px;padding:14px 18px;margin-top:4px;font-size:17px;line-height:1.45}.hero .card[hidden],.also[hidden]{display:none}.hero .card p{margin:0}.hero .card p+p{margin-top:10px}.more+.facts{margin-top:12px}
-.taste{max-width:34em;margin:6px auto 0;scroll-margin:90px 0 16px}.taste>p{text-align:center;margin:0;font-size:17px}.taste .card{margin-top:8px}.taste .card b{display:block}.also{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;padding:4px 18px 0;font-size:17px}
+.bite{max-width:34em;margin:6px auto 0;scroll-margin:90px 0 16px}.bite>p{text-align:center;margin:0;font-size:17px}.bite .card{margin-top:8px}.bite .card b{display:block}.also{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;padding:4px 18px 0;font-size:17px}
 .tap{cursor:pointer}.tap:focus{outline:none}.tap rect,.tap circle{fill:transparent}.tap:focus-visible rect{stroke:var(--ink);stroke-width:6}.tap line{stroke:var(--oilink);stroke-width:5;stroke-linecap:round}.tap[aria-expanded=true] line{stroke:var(--ink);stroke-width:12}
-@media(max-width:1000px){.hero .card{padding:12px 14px;font-size:16px}.taste>p{font-size:16px}.also{padding-inline:14px}}
-@media print{.taste{display:none}}
+@media(max-width:1000px){.hero .card{padding:12px 14px;font-size:16px}.bite>p{font-size:16px}.also{padding-inline:14px}}
+@media print{.bite{display:none}}
