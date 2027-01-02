@@ -3,7 +3,7 @@ Needs Python playwright and Chrome. Set CHROME if it isn't at /usr/bin/google-ch
 import re,asyncio,glob,json,os,subprocess,sys
 from playwright.async_api import async_playwright
 SITE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else ".");PORT=int(os.environ.get("PORT",8137));OUT="/tmp/recipe-check/";os.makedirs(OUT,exist_ok=True)
-recipes=sorted(os.path.basename(f)[:-5] for f in glob.glob(SITE+"/*.html") if 'id="data"' in open(f,encoding="utf-8").read())
+recipes=sorted(os.path.basename(f)[:-5] for f in glob.glob(SITE+"/*.html") if 'id="data"' in open(f,encoding="utf-8").read() and not f.endswith("-next.html"))   # the next cook of a dish is never in a list
 pages=sys.argv[2:] or recipes+["index","recipes","tips"]
 # Amounts stuck to a word: "30gbutter", "with30 g", "30 gbutter". Words are checked against the ones the recipes use, so "1 garlic" is fine.
 UNITS="g|kg|oz|lb|ml|L|mm|cm|min|h|s"
@@ -95,6 +95,8 @@ async def tips(pg):
         await pg.fill("#q",q);ok("tips search "+q,want in await see(),await see())
     await pg.fill("#q","qzxv");ok("no tip found says so",not await see() and not await pg.locator(".tg:visible").count() and "Nothing for" in await pg.locator("#found").inner_text())
     ok("no sideways scroll in tips search",await pg.evaluate("document.documentElement.scrollWidth<=innerWidth"));await pg.click("#clear");ok("clear brings every tip back",await see()==names)
+# A new line in the brown Next cook box once kept the dark text color of the tan page.
+READ="""(()=>{const v=document.querySelector('#next-v');if(!v)return [];const L=s=>{const c=s.match(/[\\d.]+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]},B=e=>{for(;e;e=e.parentElement){const s=getComputedStyle(e).backgroundColor;if(!/, 0\\)$|transparent/.test(s))return L(s)}return 1};return [...v.querySelectorAll('h2,p,dt,dd,figcaption,a')].filter(e=>e.textContent.trim()).filter(e=>{const c=L(getComputedStyle(e).color),b=B(e);return (Math.max(b,c)+.05)/(Math.min(b,c)+.05)<4.5}).map(e=>e.textContent.slice(0,40))})()"""
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome"),args=["--no-sandbox"])
@@ -113,6 +115,7 @@ async def main():
             await pg.locator(".tap").first.focus();await pg.keyboard.press("Enter");ok("a name opens from the keyboard",await pg.locator(".bite .card:visible").count()==1);x=await pg.evaluate("(()=>{const s=new Set([...document.querySelectorAll('.tap,.also button')].map(e=>e.getAttribute('aria-controls')));return [...document.querySelectorAll('.bite .card')].filter(c=>!s.has(c.id)).map(c=>c.textContent.slice(0,30))})()");ok("every note can be reached",not x,x)
             if await pg.locator(".also button").count():await pg.locator(".also button").last.click();await pg.wait_for_timeout(80);ok("not in the sketch opens one note",await pg.locator(".bite .card:visible").count()==1)
             await pg.evaluate("scrollTo(0,0)")
+        bad=await pg.evaluate(READ);ok("text you can read in the brown box",not bad,bad)
         ok("sideways scroll",await pg.evaluate("document.documentElement.scrollWidth")==w);await pg.screenshot(path=f"{OUT}{n}-{size}-top.png")
         await pg.evaluate("scrollTo(0,1500)");await pg.wait_for_timeout(120);r=await pg.evaluate("[scrollY,document.querySelector('header').getBoundingClientRect().top]");ok("the top bar stays when you scroll",r[0]>200 and abs(r[1])<1,r);await pg.screenshot(path=f"{OUT}{n}-{size}-down.png");await pg.evaluate("scrollTo(0,0)")
         if n=="index":await pg.evaluate("scrollTo(0,1500)");await pg.click("header .mk");await pg.wait_for_timeout(120);ok("his name goes back up",await pg.evaluate("scrollY")<5)
@@ -124,6 +127,7 @@ async def main():
         if await pg.locator("#steps .pt").count()==0:ok("Purpose, Tips and notes",False,"missing");await cx.close();continue
         await pg.locator('#steps [data-o="note"]').first.click();await pg.keyboard.type("test note");ok("collapse all shows",await pg.locator(".mrow .all").is_visible());await pg.locator(".mrow .all").click();ok("collapse all works",await pg.locator("#steps textarea,.slip").count()==0)
         await pg.reload();ok("note kept after reload",await pg.locator('#steps [data-o="note"]').first.inner_text()=="Your note")
+        if await pg.locator("#more").is_visible():await pg.click("#more");x=await pg.locator("#n").inner_text();await pg.reload();ok("servings kept with the notes",await pg.locator("#n").inner_text()==x,x)
         txt="document.querySelector('main').textContent";was=await pg.evaluate(txt);await pg.click('[data-u="oz"]');now=await pg.evaluate(txt);left=[m.group(0) for m in re.finditer(r"([\d.]+)[ \u00a0]g\b",now) if float(m.group(1))>=1];ok("oz and °F",not left and "°C" not in now.replace("g, °C",""),left[:4]);x=stuck(await pg.evaluate(TEXTS));ok("amounts stuck to a word, oz",not x,x[:4]);await pg.click('[data-u="g"]');ok("back to g and °C",await pg.evaluate(txt)==was)
         await pg.click("#start");steps=await pg.evaluate("JSON.parse(document.getElementById('data').textContent).S.flatMap(g=>g.slice(1)).length");timed=False
         for s in range(steps):
@@ -133,8 +137,17 @@ async def main():
           if not timed and await pg.locator("#one .t").count():await pg.locator("#one .t").first.click();timed=True;ok("timer in the tab title",":" in await pg.title());await pg.screenshot(path=f"{OUT}{n}-{size}-cook.png")
           await pg.click("#next")
         await pg.fill('#one [data-f="taste"]',"test taste")
+        tick=pg.locator("#one [data-n]");ticked=await tick.count()>0
+        if ticked:await tick.check()
+        await pg.evaluate("navigator.clipboard.writeText=t=>{window.__n=t;return Promise.resolve()}");await pg.click('#one [data-x="copy"]');await pg.wait_for_timeout(50);x=await pg.evaluate("window.__n||''");ok("copy gives only the notes","test note" in x and "test taste" in x and "## Ingredients" not in x,x[:200])
+        want=await pg.evaluate("[[...document.querySelectorAll('#ing label b')].map(e=>e.textContent.replace(/[\\u2060]/g,'').replace(/\\u00a0/g,' ').trim()),[...document.querySelectorAll('#steps h4')].map((e,i)=>(i+1)+'. '+e.textContent.replace(/[\\u2060]/g,'').replace(/\\u00a0/g,' ').trim())]")
         async with pg.expect_download() as d:await pg.click('#one [data-x="file"]')
         t=open(await (await d.value).path(),encoding="utf-8").read();ok("notes file","test note" in t and "test taste" in t,t)
+        miss=[v for v in want[0]+want[1] if v not in t];ok("the file has the whole recipe",want[0] and want[1] and not miss,miss[:4]);at=[t.find(v) for v in want[1]]+[t.find("## Tasting")];ok("the note sits under its step",at==sorted(at) and at[0]<t.find("> **My note:** test note")<at[1],at[:3]);x=re.findall(r".{0,15}(?:[{}|<]|undefined|NaN|\u2060).{0,10}",t);ok("no code in the file",not x,x[:3]);ok("Next cook changes only when ticked",("## Next cook changes" in t)==ticked);ok("the tick box is right above the buttons",not ticked or await pg.evaluate("document.querySelector('#one .ck').nextElementSibling.matches('.out')"))
+        # the next cook of a dish: the button leads there, the page leads back, and its notes file says what it is
+        if await pg.locator("#next-v .todo a").count():
+            x=await pg.locator("#next-v .todo a").get_attribute("href");ok("the next cook has its page",x==n+"-next.html" and os.path.exists(os.path.join(SITE,x)),x);ok("no tick box when the next cook has its own page",not ticked)
+        if n.endswith("-next"):ok("the next cook links back",await pg.locator(f'.from a[href="{n[:-5]}.html"]').count()==1);ok("the file says it is the next cook","the next cook after v" in t,t[:300])
         ok("script errors",not errs,errs);await cx.close()
     await b.close()
 srv=subprocess.Popen([sys.executable,"-m","http.server",str(PORT),"--bind","127.0.0.1","-d",SITE],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)

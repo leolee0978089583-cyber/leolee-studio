@@ -11,6 +11,7 @@ import {tags,also,skip,tries,proper} from './search.mjs';
 import {menu} from './menu.mjs';
 import {inspiration,moved,enjoy} from './inspiration.mjs';
 import {balance,support,noteFor} from './balance.mjs';
+import {next as plans,makeNext} from './next.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.join(here,'..');
 const pv=process.argv.indexOf('--preview'),preview=pv>0,out=preview?path.resolve(process.argv[pv+1]):root,only=process.argv.includes('--only-frozen');
 if(only&&!preview)throw Error('--only-frozen needs --preview <folder>, so it never lands on leolee.studio');
@@ -22,7 +23,7 @@ const D=[...(only?[]:recipes),...frozen],DRAFTS=[...(only?[]:drafts),...frozenDr
 const C=only?[]:[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus'],['goat-cheese-danbing','octopus-terrine']],
 ['Soups','golden-soup',['golden-soup','akadashi-bordelaise','sake-clam-soup'],['maitake-akadashi']],
 ['Beef','ny-strip',['ny-strip','beurre-blanc','tartare','donburi','reverse-sear-ribeye','wagyu-two-ways'],['beef-wellington','beef-tendon-oden']],
-['Seafood','bonito-crudo',['bonito-crudo','miso-black-cod','salmon-ochazuke'],['rockfish-mosaic','coconut-curry-salmon','king-salmon-confit','koji-calamari']],
+['Seafood','bonito-crudo',['bonito-crudo','miso-black-cod','salmon-ochazuke','king-salmon-confit'],['rockfish-mosaic','coconut-curry-salmon','koji-calamari']],
 ['Chicken','fried-chicken',['fried-chicken'],[]],
 ['Pasta and rice','seafood-pasta',['seafood-pasta'],['squash-pasta','mushroom-risotto']],
 ['Drinks','matcha-latte',['matcha-latte','sicilian-coffee','mulled-zinfandel'],[]],
@@ -59,7 +60,7 @@ const how=d=>{const timed=/\[\d+\|/.test(JSON.stringify(d.S));return`<div class=
 ['Go one step at a time.','Tap Start cooking. On most phones, the screen stays on.'],
 timed&&['Time it.','Tap a green time and it counts down. You can run several. Keep this page open, or it may not ring.'],
 ['Take notes.','Tap “Add a note” on any step. There’s more room under Tasting notes, after the last step.'],
-['Send them to yourself.','Under Tasting notes: send, download or copy. Until then they’re only in this browser, so do it the same day.'],
+['Send them to yourself.','Under Tasting notes, send or download the whole recipe with your notes in it. Until then they’re only in this browser, so do it the same day.'],
 ['Make it your own.','Copy the recipe, paste it anywhere and change what you like.']].filter(Boolean).map(([a,b])=>`<p><b>${a}</b> ${b}</p>`).join('')}<button type="button" id="copy-recipe">Copy recipe</button><p class="small say" role="status"></p></div>`};
 // The sketch: every name opens its note, one at a time. What the sketch doesn't name is listed under the open note.
 const notes=d=>{if(!d.notes)return'';const at=d.L.map(l=>noteFor(d.id,l[0],d.notes)),also=d.notes.map((x,i)=>i).filter(i=>!at.includes(i));
@@ -100,21 +101,24 @@ const mins=t=>{const a=[...t.matchAll(/([\d.]+)(?:–[\d.]+)? (h|min)\b/g)].redu
 const ld=d=>{const c=C.find(c=>c[2].includes(d.id)),m=mins(d.time);return{'@context':'https://schema.org','@type':'Recipe',name:d.title,description:plain(d.sub),image:[`${SITE}og-${d.id}.jpg`],author:{'@type':'Person',name:'Leo Lee'},recipeCategory:c[0],recipeYield:`${d.base} ${d.unit?d.unit[d.base>1?1:0]:d.base>1?'servings':'serving'}`,...(m?{totalTime:`PT${m>=60?Math.floor(m/60)+'H':''}${m%60?Math.round(m%60)+'M':''}`}:{}),recipeIngredient:d.I.flatMap(g=>g.slice(1)).map(([a,b])=>plain(/^\{?[\d.]/.test(b)?`${b} ${a}`:`${a}, ${b}`)),recipeInstructions:d.S.flatMap(g=>g.slice(1)).map(s=>({'@type':'HowToStep',name:plain(s[0]),text:s.slice(1).map(plain).join(' ')}))}};
 
 // ---------- recipe pages: one layout for cooked dishes and drafts ----------
-for(const d of [...D,...DRAFTS]){const nv=d.draft?'What to watch':'Next cook',og=!d.draft||fs.existsSync(path.join(root,`og-${d.id}.jpg`))?d.id:'';
-write(d.id+'.html',head(d.title+(d.draft?' (not cooked yet)':'')+', Leo Lee',plain(d.sub),d.id+'.html',og,d.draft?null:ld(d))+`
-<body class="rec${d.draft?' draft':''}">
-<header class="w"><a class="mk" href="index.html">Leo Lee</a><nav><a href="recipes.html${d.draft?'#drafts':''}">All recipes</a><a href="#ingredients">Ingredients</a><a href="#method">Method</a><a href="#next-v">${nv}</a></nav></header>
+// The next cook of a dish, when it's worked out, is a full page of its own in the same layout. It isn't in any list. The dish's page links to it.
+const NEXT=only?[]:Object.keys(plans).map(i=>makeNext(by[i]||(()=>{throw Error('Next cook for a dish that isn’t cooked: '+i)})(),plans[i]));
+for(const d of NEXT){const t=d.S.flatMap(g=>g.slice(1)).map(x=>x[0]);if(new Set(t).size<t.length)throw Error('Two steps share a title: '+d.id)}
+for(const d of [...D,...DRAFTS,...NEXT]){const nv=d.draft?'What to watch':'Next cook',og=d.from||(!d.draft||fs.existsSync(path.join(root,`og-${d.id}.jpg`))?d.id:''),todo=NEXT.find(x=>x.from===d.id);
+write(d.id+'.html',head(d.title+(d.from?', next cook':'')+(d.draft?' (not cooked yet)':'')+', Leo Lee',plain(d.sub),d.id+'.html',og,d.draft?null:ld(d))+`
+<body class="rec${d.draft?' draft':''}"${d.from?` data-after="${d.after}"`:todo?' data-todo':''}>
+<header class="w"><a class="mk" href="index.html">Leo Lee</a><nav><a href="recipes.html${d.draft&&!d.from?'#drafts':''}">All recipes</a><a href="#ingredients">Ingredients</a><a href="#method">Method</a><a href="#next-v">${nv}</a></nav></header>
 <main>
-<section class="hero w${d.img?'':' plain'}"><div>${d.draft?'<p class="tag">Not cooked yet</p>':''}<h1 class="mk">${nt(d.title)}</h1>${d.menu?`<p class="menu">${d.menu.split(' · ').map(x=>`<span>${x}</span>`).join('<i> · </i>')}</p>`:''}<p class="sub">${d.sub}</p>${more(d)}
+<section class="hero w${d.img?'':' plain'}"><div>${d.from?'<p class="tag">Next cook, not cooked yet</p>':d.draft?'<p class="tag">Not cooked yet</p>':''}<h1 class="mk">${nt(d.title)}</h1>${d.menu?`<p class="menu">${d.menu.split(' · ').map(x=>`<span>${x}</span>`).join('<i> · </i>')}</p>`:''}<p class="sub">${d.sub}</p>${d.from?`<p class="from"><a href="${d.from}.html">See ${d.after}, the one I cooked</a></p>`:''}${more(d)}
 <p class="facts">${d.draft?`<span><b>Last changed</b> ${nb(d.draft)}</span>`:`<span><b>Times cooked</b> ${d.times}</span><span><b>${d.ver}</b>${d.how?', '+d.how:d.changed?', changed since I cooked it':d.cooked?', '+d.cooked:', as cooked'}</span>`}${d.facts.map(([a,b])=>`<span><b>${a}</b> ${nb(b)}</span>`).join('')}</p>
 <div class="act"><button class="go" id="start">Start cooking</button><button type="button" class="how" aria-expanded="false" aria-controls="how">How to use this page</button></div>${how(d)}</div>${d.img?`
-<figure><svg class="art" viewBox="${(d.vb||[0,0,d.iw,d.ih]).join(' ')}" role="${d.notes?'group':'img'}" aria-label="Pastel sketch: ${d.alt}"><image href="${d.img}" width="${d.iw}" height="${d.ih}"/>${d.raw||(d.L||[]).map(l=>d.notes?`<g class="tap" role="button" tabindex="0" aria-expanded="false" aria-controls="n${noteFor(d.id,l[0],d.notes)}">${lab(l)}</g>`:lab(l)).join('')}</svg>${notes(d)}${d.draft?`<figcaption class="small">${d.cap||'Drawn from the recipe. I haven’t made it yet.'}</figcaption>`:d.yours?(d.cap?`<figcaption class="small">${d.cap}</figcaption>`:''):`<figcaption class="small">${d.cap||'Drawn from the recipe. No photo of this one yet.'}</figcaption>`}</figure>`:''}</section>
+<figure><svg class="art" viewBox="${(d.vb||[0,0,d.iw,d.ih]).join(' ')}" role="${d.notes?'group':'img'}" aria-label="Pastel sketch: ${d.alt}"><image href="${d.img}" width="${d.iw}" height="${d.ih}"/>${d.raw||(d.L||[]).map(l=>d.notes?`<g class="tap" role="button" tabindex="0" aria-expanded="false" aria-controls="n${noteFor(d.id,l[0],d.notes)}">${lab(l)}</g>`:lab(l)).join('')}</svg>${notes(d)}${d.from?`<figcaption class="small">This is ${d.after}. The next one gets its own drawing once I’ve cooked it.</figcaption>`:d.draft?`<figcaption class="small">${d.cap||'Drawn from the recipe. I haven’t made it yet.'}</figcaption>`:d.yours?(d.cap?`<figcaption class="small">${d.cap}</figcaption>`:''):`<figcaption class="small">${d.cap||'Drawn from the recipe. No photo of this one yet.'}</figcaption>`}</figure>`:''}</section>
 <div class="w cook">${d.warn?`<p class="warn">${nb(d.warn)}</p>`:''}
 <section id="ingredients"><div class="ih"><h2>Ingredients</h2><div class="un" role="group" aria-label="Units"><button data-u="g" aria-pressed="true">g, °C</button><button data-u="oz" aria-pressed="false">oz, °F</button></div></div><div class="srv"${d.fixed?' style="display:none"':''}><button id="less" aria-label="Fewer servings">−</button><output id="n">${d.base}</output><button id="more" aria-label="More servings">+</button><span id="unit">${d.unit?d.unit[d.base>1?1:0]:'servings'}</span></div>
 <p class="small"${d.fixed?' style="margin-top:10px"':''}>${d.draft?'A plan, not a tested recipe. ':''}${d.fixed?'':`Every amount rescales, in the method too. Times are for ${['','one','two','three','four','five','six'][d.base]}${d.unit?' '+d.unit[d.base>1?1:0]:''}.`}${d.note?(d.fixed?'':' ')+nb(d.note):''}</p><div id="ing"></div></section>
 <section id="method"><h2>Method</h2><p class="small" style="margin-top:10px">Tap a time to start a timer.</p><div id="steps"></div></section></div>
-<section class="w"><div class="story">${d.story.map(([a,b])=>`<div><h2>${a}</h2><p>${nb(b)}</p></div>`).join('')}</div><p class="al"><b>Contains</b> ${d.al}</p></section>
-<section id="next-v"><div class="w"><div><h2>${nv}</h2><p class="lead">${d.lead||'Nothing here has been cooked yet. These are the first things I’d check.'}</p>${d.photo?`<figure><img src="strip.jpg" width="1512" height="1400" alt="Photo of v1 on the plate"><figcaption>v1 on the plate</figcaption></figure>`:''}</div>
+<section class="w">${d.from?`<h2 class="new">What’s different from ${d.after}</h2>`:''}<div class="story${d.from?' diff':''}">${d.story.map(([a,b])=>`<div><${d.from?'h3':'h2'}>${a}</${d.from?'h3':'h2'}><p>${nb(b)}</p></div>`).join('')}</div><p class="al"><b>Contains</b> ${d.al}</p></section>
+<section id="next-v"><div class="w"><div><h2>${nv}</h2><p class="lead">${d.lead||'Nothing here has been cooked yet. These are the first things I’d check.'}</p>${!d.fixed&&d.next.some(([,b])=>/\d g\b/.test(b))?`<p class="small">These amounts are for ${['','one','two','three','four','five','six'][d.base]} ${d.unit?d.unit[d.base>1?1:0]:d.base>1?'servings':'serving'}. They don’t rescale.</p>`:''}${todo?`<p class="todo"><a class="go" href="${todo.id}.html">Cook the next one</a></p><p class="small">The full recipe with these changes written in, with its own timers and notes. Not cooked yet.</p>`:''}${d.photo?`<figure><img src="strip.jpg" width="1512" height="1400" alt="Photo of v1 on the plate"><figcaption>v1 on the plate</figcaption></figure>`:''}</div>
 <dl>${d.next.map(([a,b])=>`<div><dt>${a}</dt><dd>${nb(b)}</dd></div>`).join('')}</dl></div></section>
 </main>${foot}
 <div id="tray"></div><p id="say" aria-live="assertive" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>

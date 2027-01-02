@@ -21,10 +21,14 @@ const list=s=>`<ul>${s.slice(1).map(b=>`<li>${fill(b)}</li>`).join("")}</ul>`;
 const KEY="notes:"+slug;
 let notes={s:{},t:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)notes={...o,s:o.s||{},t:o.t||{}}}catch{}
-const save=()=>{const now=new Date().toISOString();notes.d??=now;notes.e=now;try{localStorage.setItem(KEY,JSON.stringify(notes))}catch{}};
+const save=()=>{const now=new Date().toISOString();notes.d??=now;notes.e=now;notes.q=n;try{localStorage.setItem(KEY,JSON.stringify(notes))}catch{}};
 /* d is the first note, e is the last one */
 const nice=x=>new Date(x||Date.now()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),last=()=>notes.e||notes.d,draft=document.body.classList.contains("draft");
 const has=()=>[...Object.values(notes.s),...Object.values(notes.t)].some(v=>v.trim());
+const keepN=()=>{if(has()){notes.q=n;try{localStorage.setItem(KEY,JSON.stringify(notes))}catch{}}};
+if(has()&&notes.q>=1&&notes.q<=12)n=Math.round(notes.q);
+/* the page of a next cook: the file says which version it follows */
+const after=document.body.dataset.after,todo="todo" in document.body.dataset;
 const F=[["taste","How it tasted","Too little, just right or too much: salt, acid, fat, sweet, bitter, savory, texture, fresh finish"],["wrong","What went wrong","Or any step that wasn’t clear"],["next","What to change next time",""]];
 
 /* Purpose, Tips and Note under each step title. Lines live in "N" in the page data: {"1":["purpose","tip"]} */
@@ -39,17 +43,27 @@ for(const o of[open,wrote])for(const k in o)delete o[k];all(".pt").forEach(e=>e.
 if(keep&&top>0&&!$("dlg").open)scrollBy({top:box(keep).top-y,behavior:"instant"})};
 
 /* tasting notes and export */
-const tasting=()=>`<h2>Tasting notes</h2><p class="small">Write while you eat. Notes stay in this browser until you send them.</p>${draft?"":`<label class="ck"><input type="checkbox" data-n${notes.n?" checked":""}>I made the changes under Next cook</label>`}${F.map(([i,l,h])=>`<label>${l}<textarea data-f="${i}" rows="3" placeholder="${h}">${esc(notes.t[i]||"")}</textarea></label>`).join("")}<div class="out"><button class="go" data-x="send">${navigator.share?"Send notes":"Email notes"}</button><button data-x="file">Download .md</button><button data-x="copy">Copy</button><button data-x="clear">Clear</button></div><p class="small say" role="status"></p><p class="small">Want to tell me how it went? Tap Copy, then message <a href="https://www.instagram.com/ymlee616/">@ymlee616</a> on Instagram.</p>`;
-const markdown=()=>{const a=nice(notes.d),z=nice(last()),day=a==z?z:`first note ${a}, last note ${z}`,known=flat.map(s=>s[0]);
-const steps=flat.map((s,i)=>notes.s[s[0]]?.trim()?`### ${i+1}. ${s[0]}\n\n${notes.s[s[0]].trim()}\n`:"").filter(Boolean),old=Object.keys(notes.s).filter(k=>!known.includes(k)&&notes.s[k].trim()).map(k=>`### ${k}\n\n${notes.s[k].trim()}\n`);
-const taste=F.filter(([i])=>notes.t[i]?.trim()).map(([i,l])=>`### ${l}\n\n${notes.t[i].trim()}\n`);
-return [`# ${dish}: cooking notes\n`,`- Date: ${day}\n- ${R.unit?`Makes: ${n} ${U()}`:`Servings: ${n}`}\n- Recipe: ${ver?`the ${ver} page, ${notes.n?"with the Next cook changes":"Next cook changes not ticked"}, `:draft?"a draft, not cooked before, ":""}${url}\n- Units on the page: ${imp?"oz and °F":"g and °C"}\n`,...(steps.length+old.length?["## Steps\n",...steps,...old]:[]),...(taste.length?["## Tasting\n",...taste]:[])].join("\n")};
+const tasting=()=>`<h2>Tasting notes</h2><p class="small">Write while you eat. Send or download gives you the whole recipe with your notes in it. Until then, they’re only in this browser.</p>${F.map(([i,l,h])=>`<label>${l}<textarea data-f="${i}" rows="3" placeholder="${h}">${esc(notes.t[i]||"")}</textarea></label>`).join("")}${draft||todo?"":`<label class="ck"><input type="checkbox" data-n${notes.n?" checked":""}>I made the changes under Next cook</label>`}<div class="out"><button class="go" data-x="send">${navigator.share?"Send notes":"Email notes"}</button><button data-x="file">Download .md</button><button data-x="copy">Copy notes</button><button data-x="clear">Clear</button></div><p class="small say" role="status"></p><p class="small">Want to tell me how it went? Tap Copy notes, then message <a href="https://www.instagram.com/ymlee616/">@ymlee616</a> on Instagram.</p>`;
+/* notes on their own, short enough to paste into a message */
+const info=()=>{const a=nice(notes.d),z=nice(last()),day=a==z?z:`first note ${a}, last note ${z}`;return `- Date: ${day}\n- ${R.unit?`Makes: ${n} ${U()}`:`Servings: ${n}`}\n- Recipe: ${ver?`the ${ver} page, ${todo?"":notes.n?"with the Next cook changes, ":"Next cook changes not ticked, "}`:after?`the next cook after ${after}, not cooked before, `:draft?"a draft, not cooked before, ":""}${url}\n- Units on the page: ${imp?"oz and °F":"g and °C"}\n`};
+const oldNotes=()=>Object.keys(notes.s).filter(k=>!flat.some(s=>s[0]==k)&&notes.s[k].trim()).map(k=>`### ${k}\n\n${notes.s[k].trim()}\n`);
+const tasted=()=>{const t=F.filter(([i])=>notes.t[i]?.trim()).map(([i,l])=>`### ${l}\n\n${notes.t[i].trim()}\n`);return t.length?["## Tasting\n",...t]:[]};
+const notesOnly=()=>{const steps=flat.map((s,i)=>notes.s[s[0]]?.trim()?`### ${i+1}. ${s[0]}\n\n${notes.s[s[0]].trim()}\n`:"").filter(Boolean),old=oldNotes();
+return [`# ${dish}: cooking notes\n`,info(),...(steps.length+old.length?["## Steps\n",...steps,...old]:[]),...tasted()].join("\n")};
+/* the whole recipe, in the servings and units on the page, with every note under its step */
+const md=h=>plain(h.replace(/<\/?b>/g,"**")),quote=v=>"> **My note:** "+v.trim().replace(/[ \t]*\n\s*/g,"  \n> ")+"\n";
+const markdown=()=>{let k=0;const warn=document.querySelector(".warn"),al=document.querySelector(".al"),old=oldNotes(),next=notes.n?all("#next-v dl>div").map(d=>`- **${plain(d.querySelector("dt").innerHTML)}** ${plain(d.querySelector("dd").innerHTML)}`):[];
+return [`# ${dish}: recipe and cooking notes\n`,info(),"Lines marked “My note” were written while cooking. The rest is the recipe from the page.\n",warn?md(warn.innerHTML)+"\n":"",
+"## Ingredients\n",...R.I.map(g=>(g[0]?`### ${plain(fill(g[0]))}\n\n`:"")+g.slice(1).map(r=>"- "+plain(fill(r[0]))+(r[1]?": "+plain(fill(r[1])):"")).join("\n")+"\n"),
+"## Method\n",...R.S.flatMap(g=>[g[0]?`### ${plain(g[0])}\n`:"",...g.slice(1).map(s=>{const t=notes.s[s[0]]?.trim();return `${g[0]?"####":"###"} ${++k}. ${plain(units(s[0]))}\n\n${s.slice(1).map(b=>"- "+md(fill(b))).join("\n")}\n${t?"\n"+quote(t):""}`})]),
+al?md(al.innerHTML)+"\n":"",...(next.length?[`## Next cook changes, ticked as made\n`,`Not in the recipe above. Any amounts here are for ${R.base} ${R.unit?R.unit[R.base==1?0:1]:R.base==1?"serving":"servings"}.\n`,next.join("\n")+"\n"]:[]),
+...(old.length?["## Notes on steps that have changed since\n",...old]:[]),...tasted()].filter(Boolean).join("\n")};
 const fileName=()=>{const d=new Date(last()||Date.now()),p=x=>String(x).padStart(2,0);return `${slug}-notes-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.md`};
 const download=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([markdown()],{type:"text/markdown"}));a.download=fileName();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
-const email=()=>{const m=(b)=>`mailto:?subject=${encodeURIComponent("Cooking notes: "+dish)}&body=${encodeURIComponent(b)}`;let u=m(markdown()),long=u.length>1900;if(long){download();u=m(`My notes on ${dish} are in the attached file, ${fileName()}.\n\nRecipe: ${url}`)}location.href=u;return long?`Too long for an email link, so I saved ${fileName()}. Attach it to the email.`:"If no email opened, use Download or Copy."};
-const act={async send(){const file=new File([markdown()],fileName(),{type:"text/markdown"}),title="Cooking notes: "+dish;
+const email=()=>{const m=(b)=>`mailto:?subject=${encodeURIComponent("Cooking notes: "+dish)}&body=${encodeURIComponent(b)}`;download();let u=m(notesOnly()+`\nThe whole recipe with these notes is in the attached file, ${fileName()}.`);if(u.length>1900)u=m(`The recipe for ${dish} with my notes is in the attached file, ${fileName()}.\n\nRecipe: ${url}`);location.href=u;return `Saved as ${fileName()}, with the whole recipe. Attach it to the email.`};
+const act={async send(){const file=new File([markdown()],fileName(),{type:"text/markdown"}),title="Recipe and notes: "+dish;
 if(navigator.share)try{await navigator.share(navigator.canShare?.({files:[file]})?{files:[file],title}:{title,text:markdown()});return "Sent to the app you picked."}catch(e){if(e.name=="AbortError")return ""}return email()},
-file(){download();return `Saved as ${fileName()}.`},async copy(){try{await navigator.clipboard.writeText(markdown());return "Copied."}catch{return "Copying is blocked here. Use Download."}}};
+file(){download();return `Saved as ${fileName()}.`},async copy(){try{await navigator.clipboard.writeText(notesOnly());return "Your notes are copied."}catch{return "Copying is blocked here. Use Download."}}};
 let sure=0;
 const wipe=b=>{if(!sure){sure=1;b.textContent="Tap again to clear";setTimeout(()=>{sure=0;b.textContent="Clear"},4e3);return ""}sure=0;notes={s:{},t:{}};try{localStorage.removeItem(KEY)}catch{}all("[data-f],[data-note]").forEach(e=>e.value="");all("[data-n]").forEach(e=>e.checked=false);$("old")?.remove();all('[data-o="note"]').forEach(e=>e.textContent="Add a note");b.textContent="Clear";return "Cleared."};
 
@@ -82,7 +96,7 @@ pick.forEach(b=>b.onclick=()=>{imp=b.dataset.u=="oz";try{localStorage.setItem("u
 const draw=()=>{still.forEach(([e,h])=>e.innerHTML=units(h));pick.forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.u=="oz")==imp)));$("n").value=n;$("unit").textContent=U();$("less").disabled=n<2;$("more").disabled=n>11;let k=0;
 all("[data-t]").forEach(e=>e.innerHTML=fill(e.dataset.t));
 $("steps").innerHTML=R.S.map(g=>`${g[0]?`<h3>${g[0]}</h3>`:""}<ol>${g.slice(1).map(s=>`<li data-k="${k}"><span class="no">${k+1}</span><div><h4>${units(s[0])}</h4>${extras(k++)}${list(s)}</div></li>`).join("")}</ol>`).join("");tick()};
-$("less").onclick=()=>{if(n>1){n--;draw()}};$("more").onclick=()=>{if(n<12){n++;draw()}};
+$("less").onclick=()=>{if(n>1){n--;keepN();draw()}};$("more").onclick=()=>{if(n<12){n++;keepN();draw()}};
 
 /* cook mode: every step, then the tasting notes */
 const show=()=>{const s=flat[at],o=$("one");$("pos").textContent=s?`Step ${at+1} of ${flat.length}, for ${n}${R.unit?" "+U():""}`:"Last thing";o.dataset.k=at;o.classList.toggle("taste",!s);o.innerHTML=s?`<h2>${units(s[0])}</h2>${extras(at)}${list(s)}`:tasting();o.scrollTop=0;$("prev").disabled=!at;$("next").textContent=!s?"Done":at==flat.length-1?"Taste it":"Next step";sync();tick()};

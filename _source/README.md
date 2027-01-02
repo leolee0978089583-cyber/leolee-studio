@@ -19,6 +19,7 @@ Run it from the main folder. Needs Node 18 or newer, nothing else.
 | `search.mjs` | Style words, other names for ingredients, and the shortcuts under the search box | R&D Kitchen project |
 | `menu.mjs` | The line under each title: main ingredient first, two to four names, one line on a small phone. A frozen dessert can carry its own instead, as `menu:'milk · vanilla'` in its recipe | R&D Kitchen project |
 | `inspiration.mjs` | Opens under the title. `inspiration`: where the idea came from, one or two sentences. Only what Leo said, never a guess. A dish without one is fine. `enjoy`: what to pay attention to when you eat it. Every dish with notes in its sketch has one. A frozen dessert carries its own, as `insp` and `enjoy` | R&D Kitchen project |
+| `next.mjs` | The next cook of a dish, as a full recipe page of its own, like `bonito-crudo-next.html`. It copies the dish and lists only the changes | R&D Kitchen project |
 | `balance.mjs` | The note behind every name in the sketch. `B`: main characters, what each one does for the dish. `SUPPORT`: secondary things, which can be there for the look. `AT`: which note a sketch name opens, when the words differ. The build stops if a name has no note. No amounts. Never invent how it tasted. A frozen dessert carries its own, as `balance` and `support` | R&D Kitchen project |
 | `build.mjs`, `../site.css`, `../recipe.js`, `../search.js`, `../tips.js` | Page design, shared by everything. “How to use this page” is `how` in `build.mjs`. When a tool on the page changes, change its line there too | R&D Kitchen project |
 | `painter/` | The scripts that draw the plates | shared |
@@ -48,7 +49,7 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 - `N` holds the Purpose and Tips lines by step number: `N:{1:['purpose','tip'],4:['purpose only'],9:[null,'tip only']}`. One short sentence each. No real reason or risk, no line.
 - Two steps in one recipe can't share a title, because notes are saved under it.
 - `al` is the "Contains" line at the bottom of the page. Every dish needs one, and the build stops without it. Safety warnings stay in `warn`, at the top.
-- `story` is the reasons, `next` is what to change or watch for. Ideas for the next cook never get a number. The number is given once the dish is cooked.
+- `story` is the reasons, `next` is what to change or watch for. Its amounts don't follow the servings. When there are grams in it, the page adds a line that says how many servings they're for. Ideas for the next cook never get a number. The number is given once the dish is cooked.
 - `changed:1` shows "v1, changed since I cooked it", for a page that holds a recipe he hasn't cooked that way. `how:'...'` puts other words there.
 
 **Add a draft:** copy one in `drafts/drafts.mjs`, set `draft:'31 December 2026'`, and rebuild. A picture is optional: put `dish-id.webp` in the main folder and the page shows it. 
@@ -62,6 +63,12 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 **Search:** titles, collections and ingredient names are searched by themselves. Every new dish also needs one line of style words in `search.mjs` (Japanese, soup, sous vide), or the build stops. Never add a diet or an allergen there, because people could rely on it.
 
 **Cooked it:** move the object to `recipes/recipes.mjs`, swap `draft` for `ver:'v1'`, `cooked` and `times:1`, and move its id from the drafts to the cooked dishes of its collection in `build.mjs`. The page keeps its address. A cooked dish needs its picture.
+
+**Cooked it again:** set `ver` to the next whole number, `cooked` to the new date, and `times` up by one. Take out `changed:1` and any `how`. Change the amounts and steps to what was really cooked, then write a new `next`.
+
+**The next cook of a dish:** add an entry in `next.mjs` under the dish's id. Only for a plan with a direction and amounts. "If it's too salty" fixes stay as lines in `next`. The entry holds only what changes, so a fix to the dish reaches its next cook too. If a line it replaces isn't there any more, the build stops and says which. The page is in no list: the dish's Next cook links to it with "Cook the next one", and it links back. It uses the dish's drawing with no names on it. A dish with such a page has no "I made the changes" box, because the next cook has its own notes.
+
+**Cooked the next one:** put what was really cooked into the dish in `recipes.mjs`, give it the next whole number, and take its entry out of `next.mjs`. Delete the old `-next.html` by hand, unless there's a new plan.
 
 **Renamed or removed a dish:** delete its old page, picture and `og-` picture by hand.
 
@@ -81,6 +88,6 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 
 **Before pushing:** `git pull` first, look at the preview on a phone and a computer, and get Leo's yes. Pushing to `main` puts it live in about a minute. Never delete `CNAME`; it connects the domain. Everything in this folder is public, so no photos, addresses or private notes.
 
-**Notes file:** readers write notes on each step and at the end, then send or download a .md file. It holds the dish, the version of the page, whether the Next cook changes were made, the date, servings, units and every note. That file is how a cook gets into the dish sheet.
+**Notes file:** readers write notes on each step and at the end, then send or download a .md file. It holds the whole recipe in the servings and units on the page, with every note under its step as “My note”, then the tasting notes. The top says the date, servings, units, the version of the page and whether the Next cook changes were made. If that box is ticked, the changes are listed too. “Copy notes” gives only the notes, short enough for a message. The servings are saved with the notes, so a reload can’t change the amounts in the file. That file is how a cook gets into the dish sheet.
 
-In `painter/`, `scenes10.py`, `scenes9.py`, `scenes8.py`, `scenes7.py`, `scenes6.py`, `scenes5.py`, `scenes4.py` and `scenes3.py` draw plates with no photo, `photos2.py` traces the soup and the matcha from photos, and `photos3.py` the matcha tree cookie. `whole.py` finished the pizzetta that its photo had cut off. The other scripts are the shared pastel tools. They need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.
+In `painter/`, `scenes10.py`, `scenes9.py`, `scenes8.py`, `scenes7.py`, `scenes6.py`, `scenes5.py`, `scenes4.py` and `scenes3.py` draw plates with no photo, `photos2.py` traces the soup and the matcha from photos, and `photos3.py` the matcha tree cookie. `whole.py` finished the pizzetta that its photo had cut off. `scenes13.py` draws the steak tartare and the gold bar squash salad, with the help of `scenes11.py`: run `python3 scenes13.py C`, and they land in `out/`. Only those two have the clearer middle. The other drawings stay as they are, so never redraw them as part of another job. The other scripts are the shared pastel tools. They need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.
