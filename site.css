@@ -160,5 +160,5 @@ header .glass{display:flex;align-items:center;justify-content:center;min-width:3
 @media(max-width:760px){.hero h1{font-size:clamp(50px,15vw,88px)}.hero figcaption{font-size:16px}.menu{font-size:clamp(18px,4.9vw,24px);margin-top:16px}}
 /* Inspiration and Flavor balance: closed until you tap, one pale card at a time, in the same style as Purpose and Tips */
 .more{margin-top:12px;max-width:31em}.more .lk{display:flex;flex-wrap:wrap;gap:0 24px}.more button{border:0;padding:0;background:none;min-height:40px;min-width:0;font-size:17px;font-weight:650;color:var(--oilink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}.more button[aria-expanded=true]{color:var(--ink);text-decoration-thickness:3px}
-.more .card{background:var(--card);text-align:left;border-radius:6px;padding:14px 18px;margin-top:4px;font-size:17px;line-height:1.4}.more .card[hidden]{display:none}.more .card p,.more dl,.more dd{margin:0}.more dl div{display:grid;grid-template-columns:minmax(0,36%) 1fr;gap:0 16px;padding-block:5px}.more dt{font-weight:650}.more+.facts{margin-top:12px}
-@media(max-width:1000px){.more .card{padding:12px 14px;font-size:16px}.more dl div{display:block}}
+.more .card{background:var(--card);text-align:left;border-radius:6px;padding:14px 18px;margin-top:4px;font-size:17px;line-height:1.4}.more .card[hidden]{display:none}.more .card p,.more dl,.more dd{margin:0}.more dl div+div{margin-top:12px}.more dt{font-weight:650}.more+.facts{margin-top:12px}
+@media(max-width:1000px){.more .card{padding:12px 14px;font-size:16px}}
