@@ -2,7 +2,7 @@
 // {12} rescales with servings, *text* is bold, [600|10 min] is a timer in seconds.
 const V=(t,...d)=>({t,d});
 const D=[
-{id:'ny-strip',al:'Milk and sulfites. Check a bought demi-glace for wheat. The homemade one has egg.',title:'NY strip, marchand de vin',base:2,ver:'v1',cooked:'17 October 2026',times:1,count:16,time:'2 h, plus a 12 h brine',yours:1,
+{id:'ny-strip',photo:[1512,1400,'v1 on the plate','NY strip on red wine sauce with a green ring of basil oil'],al:'Milk and sulfites. Check a bought demi-glace for wheat. The homemade one has egg.',title:'NY strip, marchand de vin',base:2,ver:'v1',cooked:'17 October 2026',times:1,count:16,time:'2 h, plus a 12 h brine',yours:1,
  sub:'A thick strip roasted low, seared hard and sliced over red wine and demi-glace. Raspberry gel cuts it. Chanterelles, charred pearl onions and a loose ring of basil oil do the rest.',
  facts:[['Day before','12–24 h brine'],['On the day','about 2 h']],alt:'sliced NY strip on red wine sauce with a green ring of basil oil, pearl onions, chanterelles and two spoonfuls of raspberry gel',
  vb:[-140,-40,1800,1260],L:[['pearl onion',-120,70,-5,170,95,430,235,0,[330,140]],['NY strip',1450,55,-3,1290,100,1197,215,'end',[1230,130]],['basil oil',1655,262,-5,1436,320,1112,518,'end',[1290,390]],['chanterelles',-135,1165,4,110,1080,375,905,0,[270,1030]],['raspberry gel',1640,1150,-3,1450,1060,1350,665,'end',[1440,850]]],
@@ -21,10 +21,10 @@ const D=[
   9:["This is only for the crust. The roast already cooked the inside.", "Pat it dry first. Dry surfaces brown, wet ones steam."],
   10:[null, "Keep the gel spoons small. On v1 it was too much."]},
  story:[['Where it came from','Marchand de vin is the French red wine and shallot sauce for steak. The raspberry gel is there to cut the richness.'],['What went wrong','The beef was too mild and leaned on the sauce. The gel was too much, and hard to shape. The demi-glace came out a little salty.'],['What I learned','Butter fixes a salty demi-glace. Wine and extra sugar make a better gel. The butter in the sauce pulls loose drops of oil into a ring.']],
- lead:'v1 was good. The one big issue was the beef. Nothing here has been cooked yet.',photo:1,
+ lead:'v1 was good. The one big issue was the beef. Nothing here has been cooked yet.',
  next:[['Beef','Buy Prime or dry-aged. Pull it at 44 °C, then sear about 3 min to a deep mahogany crust.'],['Sauce','65 g demi-glace, not 80 g. Fold in 20 g poached bone marrow and drop the butter to 10 g. With marrow, it becomes a Bordelaise.'],['Raspberry gel','One 10 g spoon per plate, with 5 g aged balsamic stirred into the batch.'],['Chanterelles','15 g butter, up from 10 g.'],['Herb oil','Basil was fine, but try tarragon.'],['Garlic chips','A few <a href="garlic-chips.html">garlic chips</a> on top, for crunch.']]},
 
-{id:'beurre-blanc',al:'Milk and fish.',title:'NY strip, dashi beurre blanc',base:2,ver:'v1',times:1,count:15,time:'2 h, plus a 12 h brine',yours:1,
+{id:'beurre-blanc',photo:[1100,925,'v1 on the plate. The chives aren’t in the recipe above.','sliced NY strip with chanterelles, pomegranate and chives'],al:'Milk and fish.',title:'NY strip, dashi beurre blanc',base:2,ver:'v1',times:1,count:15,time:'2 h, plus a 12 h brine',yours:1,
  sub:'French butter sauce built on dashi and sake, under a reverse-seared strip. A spoonful of shallot and pomegranate cuts through the butter.',
  facts:[['Day before','12–24 h brine'],['On the day','about 2 h']],alt:'sliced steak folded into a rosette with pomegranate seeds, chanterelles and drops of green oil',
  vb:[-140,-40,1800,1290],L:[['NY strip',-110,85,-5,185,74,590,235,0,[400,100]],['chanterelle',-120,1185,4,60,1095,185,610,0,[50,820]],['pomegranate',1640,85,-3,1440,133,1135,410,'end',[1330,300]],['basil oil',1640,1185,-3,1450,1105,1050,815,'end',[1280,1020]]],
@@ -37,7 +37,7 @@ const D=[
  lead:'Keep the steak and the idea of the sauce. Change almost everything around them.',
  next:[['Sauce','Steep the kombu and katsuobushi straight in the sake. Reduce the cream in, swap the salt for light soy sauce, and add yuzu juice at the end.'],['Something sharp','Small dice of daikon and shallot, soaked in sake and rice vinegar, instead of the pomegranate.'],['Side','Nagaimo purée with brown butter, instead of the chanterelles.'],['Finish','Shiso oil, yuzu zest, garlic chips and coarse black pepper.']]},
 
-{id:'tartare',al:'Egg, fish, mustard and sulfites.',title:'Steak tartare',base:1,ver:'v1',times:2,count:13,time:'35 min',yours:1,
+{id:'tartare',photo:[1006,1100,'My plate, with an extra yolk on top. The recipe above leaves it out.','a round of steak tartare with an egg yolk on top'],al:'Egg, fish, mustard and sulfites.',title:'Steak tartare',base:1,ver:'v1',times:2,count:13,time:'35 min',yours:1,
  sub:'Prime fillet cut by hand, folded into egg yolk, Dijon and a lot of anchovy. Cornichon and capers for bite, lemon zest at the end.',
  facts:[['Time','35 min']],alt:'a round of hand-cut steak tartare with an egg yolk on top',cap:'This plate has an extra yolk on top. The recipe below leaves it out.',
  vb:[-140,-80,1860,1440],L:[['beef fillet',-120,1290,4,110,1200,470,880,0,[240,1030]],['egg yolk',1660,70,-3,1345,90,935,430,'end',[1120,180]],['cornichon',1690,1290,-3,1500,1195,1116,622,'end',[1400,850]]],
@@ -49,7 +49,7 @@ const D=[
  lead:'This one tasted pretty good. Only small things left to try.',
  next:[['If the beef is too quiet','Torch the trimmed surface lightly before dicing.'],['If it tastes of anchovy','Anchovy oil down from 5 g to 1.5 g.'],['If it needs a fresher finish','2 g chives, cut at the plate.'],['If it needs crunch','A potato gaufrette on the side.']]},
 
-{id:'pizzetta',al:'Wheat, milk and sulfites. Check the wrapper for soy.',title:'Danbing pizzetta',base:1,ver:'v1',cooked:'November 2026',times:1,count:8,time:'8 min',
+{id:'pizzetta',photo:[897,1100,'v1, two ways. The one in the back has arugula, which isn’t in the recipe above.','two danbing pizzettas with prosciutto and cherry tomatoes on a rack'],al:'Wheat, milk and sulfites. Check the wrapper for soy.',title:'Danbing pizzetta',base:1,ver:'v1',cooked:'November 2026',times:1,count:8,time:'8 min',
  sub:'A frozen Taiwanese breakfast wrapper, fried until it shatters and used as a pizza base. Parmigiano, prosciutto, tomato, balsamic. It was amazing.',
  facts:[['Time','8 min']],yours:1,alt:'two crisp round pizzettas with prosciutto, yellow and red cherry tomatoes and balsamic, one of them with arugula',
  vb:[-140,-40,1800,1630],L:[['prosciutto',-120,910,-4,80,940,560,1100,0,[220,1090]],['arugula',1060,170,-4,1040,155,800,270,0,[930,150]],['cherry tomato',1070,480,-3,1050,490,905,690,0,[940,570]],['danbing',-120,1420,4,90,1340,415,1264,0,[190,1240]]],
@@ -86,7 +86,7 @@ const D=[
  lead:'More tea, less milk, and better foam. Not cooked yet.',
  next:[['Milk','160 g, down from 200 g.'],['Honey','7 g, down from 12 g, stirred into its own 20 g of warm water instead of the shot. Thinner matcha foams better.'],['Bowl','Warm it first. A cold bowl kills the foam.'],['Salt','0.5 g, up from 0.2 g. Watch that it doesn’t taste salty.']]},
 
-{id:'rice-pudding',al:'Milk, egg and wheat.',title:'Apple pie rice pudding',base:4,ver:'v1',cooked:'December 2026',times:1,count:17,time:'1 h 40 min, plus a 4 h chill',
+{id:'rice-pudding',photo:[1057,1100,'My bowl, with dried apple and walnuts. The recipe above uses warm apple and a crumb.','rice pudding with dried apple, walnuts and cinnamon'],al:'Milk, egg and wheat.',title:'Apple pie rice pudding',base:4,ver:'v1',cooked:'December 2026',times:1,count:17,time:'1 h 40 min, plus a 4 h chill',
  sub:'Cold cinnamon custard rice, warm buttered apple and a toasted milk crumb instead of pie crust.',
  facts:[['Ahead','4 h chill'],['Cooking','about 1 h 40 min']],alt:'a ribbed white bowl of creamy rice pudding dusted with cinnamon, with dried apple slices and walnuts on top',cap:'This bowl has dried apple and walnuts on top. The recipe below uses warm apple and a crumb.',yours:1,
  vb:[-140,-70,1800,1420],L:[['rice pudding',-120,1290,3,110,1200,420,850,0,[200,990]],['dried apple',-120,55,-4,190,80,570,540,0,[440,190]],['walnut',1640,55,-3,1420,95,1095,310,'end',[1230,130]]],
@@ -97,7 +97,7 @@ const D=[
  story:[['Where it came from','A vanilla rice pudding in the style of Rice to Riches in New York, dressed up as an apple pie.'],['Why it works','Two apples, two jobs. Applesauce gives the cooked flavor, and diced Granny Smith gives the bite. Warm on cold does the rest.']],
  lead:'The next idea grew into a dish of its own.',
  next:[['Toasted rice pudding','I want it lighter and less sweet, with the rice and milk first and the apple on top. That’s a different pudding, so it has <a href="toasted-rice-pudding.html">its own page</a>. Not cooked yet.']]},
-{id:'piped-butter-cookies',al:'Wheat, egg and milk.',title:'Piped butter cookies',ver:'v1',times:1,how:'mine had matcha and cocoa',yours:1,base:1,unit:['batch of about 55','batches of about 55'],count:5,time:'2 h 30 min, plus cooling',
+{id:'piped-butter-cookies',photo:[1000,1100,'Mine, with matcha and cocoa. The recipe above is the plain dough.','a green matcha cookie piped like a Christmas tree, with a cocoa trunk'],al:'Wheat, egg and milk.',title:'Piped butter cookies',ver:'v1',times:1,how:'mine had matcha and cocoa',yours:1,base:1,unit:['batch of about 55','batches of about 55'],count:5,time:'2 h 30 min, plus cooling',
  sub:'曲奇, in the Danish and Hong Kong style. Butter, sugar, egg, flour and salt, piped as rosettes. I piped mine as Christmas trees, with matcha and cocoa.',
  facts:[['Time','about 2 h 30 min, plus cooling']],alt:'a piped green matcha cookie shaped like a Christmas tree, with a cocoa trunk, on a tree-shaped wooden board',cap:'Mine: a matcha tree with a cocoa trunk.',
  vb:[-120,-100,1760,1460],L:[['matcha cookie',1600,30,-3,1330,82,985,450,'end',[1270,300]],['cocoa',-60,1290,-4,190,1230,665,985,0,[480,1210]]],
@@ -238,7 +238,7 @@ const D=[
 ];
 const PLAN='Amounts are from the written recipe. Anything I changed on the day wasn’t written down.';
 const N=[
-{id:'octopus',al:'Mollusk, pine nuts and sulfites.',title:'Seared octopus',base:3,ver:'v1',times:1,count:12,time:'2 h 30 min',yours:1,
+{id:'octopus',photo:[938,1100,'v1 on the plate','seared octopus with tomato, pine nuts and parsley'],al:'Mollusk, pine nuts and sulfites.',title:'Seared octopus',base:3,ver:'v1',times:1,count:12,time:'2 h 30 min',yours:1,
  sub:'Poached slowly in white wine, dried, then seared hard on the sucker side. Blistered tomatoes, garlic crisps, pine nuts and a brush of lemon.',
  facts:[['Time','2 h 30 min']],alt:'seared octopus pieces with halved cherry tomatoes, pine nuts and parsley on a white plate',note:PLAN,
  vb:[-180,-60,1880,1830],L:[['octopus',1670,70,-4,1410,90,1060,262,'end',[1270,110]],['tomato',1670,1710,-3,1500,1620,1215,1300,'end',[1420,1500]],['pine nuts',-160,1720,4,60,1630,490,1475,0,[210,1620]]],
@@ -250,7 +250,7 @@ const N=[
  lead:'I think some of the octopus flavor got lost in the pot. Next time it stays in a bag.',
  next:[['Sous vide, not poached','600 g octopus in a bag with 20 g olive oil, a bay leaf and a few thyme sprigs. 77 °C for 5 h, then ice water. No salt in the bag.'],['Keep the juice','Simmer the bag juice for 1 min and strain it through a coffee filter. Use it wherever the recipe asks for poaching liquid.'],['If it’s too sharp','10 g lemon juice, down from 14 g. Leave the wine alone.'],['Next idea','A base of roasted pepper, tomato and garlic, for some smoke and sweetness.']]},
 
-{id:'squash-salad',al:'Milk and pine nuts.',title:'Gold bar squash salad',base:4,ver:'v1',changed:1,times:2,count:9,time:'1 h',yours:1,
+{id:'squash-salad',photo:[825,1100,'My plate, with toasted pine nuts and a few zucchini curls. The recipe above uses raw nuts and only chunks.','yellow squash and zucchini with pine nuts and lemon zest'],al:'Milk and pine nuts.',title:'Gold bar squash salad',base:4,ver:'v1',changed:1,times:2,count:9,time:'1 h',yours:1,
  sub:'Gold bar squash and zucchini, broiled hard, cooled fast and dressed with Meyer lemon and peppery olive oil. Mint, pine nuts, a little Parmigiano.',
  facts:[['Time','about 1 h']],alt:'chunks and curls of yellow and green summer squash with pine nuts and lemon zest',note:'The fixes from both cooks are already written in. My plate had toasted pine nuts. The recipe uses raw ones. How much of each squash I used that day wasn’t written down, so three parts to one is from the recipe.',
  vb:[-140,-80,1860,1440],L:[['gold bar squash',-120,40,-3,240,80,545,330,0,[360,210]],['zucchini',1660,70,-3,1350,95,990,360,'end',[1140,180]],['pine nuts',1680,1290,-3,1380,1215,672,842,'end',[960,1130]]],
@@ -261,7 +261,7 @@ const N=[
  lead:'Small corrections. The idea works.',
  next:[['Finish','Mint, zest and pepper go on at the plate, every time.'],['Salt','Weigh both doses.'],['Pine nuts','Raw, not toasted. Toasting adds a bitterness that fights the mint.'],['Raw and torched','Not tried yet: hold the chunks in cold salt water, dry them, and only torch them. The middle stays crisp.']]},
 
-{id:'fried-chicken',al:'Egg, fish, soy, wheat, mustard and sulfites.',title:'Basil lemon fried chicken',base:2,ver:'v1',changed:1,times:1,count:17,time:'1 h 45 min',yours:1,
+{id:'fried-chicken',photo:[1086,1100,'v1, made with thigh. The recipe above uses breast.','fried chicken pieces with ribbons of basil'],al:'Egg, fish, soy, wheat, mustard and sulfites.',title:'Basil lemon fried chicken',base:2,ver:'v1',changed:1,times:1,count:17,time:'1 h 45 min',yours:1,
  sub:'Taiwanese popcorn chicken with a Ligurian accent. A craggy sweet potato crust, raw basil, lemon, and an anchovy mayo to dip.',
  facts:[['Time','1 h 45 min']],alt:'craggy fried chicken pieces with ribbons of fresh basil',cap:'This plate is thigh. The recipe below uses breast.',note:'I made v1 with boneless thigh, and it was too greasy. The recipe below uses breast, which I haven’t cooked yet. '+PLAN,
  vb:[-160,-60,1820,1850],L:[['chicken thigh',-140,1722,4,40,1655,330,1400,0,[100,1480]],['basil',1640,85,-4,1460,98,1200,190,'end',[1330,110]]],
@@ -273,10 +273,10 @@ const N=[
  lead:'Breast instead of thigh. That’s the whole change.',
  next:[['If the breast is dry','15 s less in the first fry.'],['If it’s still greasy','A hotter, shorter second fry.'],['Crust','Try a 2 min rest against the 5 min rest, side by side.']]},
 
-{id:'miso-black-cod',al:'Fish and soy. Check the miso for barley or wheat.',title:'Miso black cod',base:2,ver:'v1',cooked:'13 September 2026',times:2,count:7,time:'30 min, plus a 16 h cure',yours:1,
+{id:'miso-black-cod',photo:[1031,1100,'v1 on the plate','two pieces of torched miso black cod with curled scallion'],al:'Fish and soy. Check the miso for barley or wheat.',title:'Miso black cod',base:2,ver:'v1',cooked:'13 September 2026',times:2,count:7,time:'30 min, plus a 16 h cure',yours:1,
  sub:'Black cod cured overnight in sweet white miso, cooked gently under the broiler, then torched until it blisters.',
  facts:[['Day before','16 h cure'],['On the day','about 30 min']],alt:'two pieces of torched miso-glazed fish with curls of green scallion',
- vb:[-140,-60,1800,1600],L:[['black cod',-120,1375,4,40,1290,285,1075,0,[90,1150]],['torched miso',1640,1490,-3,1390,1410,1150,1050,'end',[1330,1260]],['scallion',40,135,-4,310,115,690,340,0,[560,140]]],
+ vb:[-140,-80,1860,1440],L:[['torched miso',-120,60,-4,300,100,500,520,0,[390,230]],['scallion',1660,70,-4,1390,95,880,480,'end',[1090,190]],['black cod',1690,1290,-3,1460,1195,1100,830,'end',[1330,1060]]],
  warn:'<b>Done at 52–55 °C:</b> that keeps it soft, but it’s below the USDA’s 63 °C for fish. Cook it further for anyone pregnant, very young, older or with a weak immune system.',
  I:[["Marinade",["Sake","{20} g"],["Mirin","{20} g"],["White miso (shiro or Saikyo)","{60} g"],["Sugar","{30} g"]],["Fish",["Black cod (sablefish) fillet, skin on","{272} g"]],["To serve",["Lemon wedge","{2}"],["Scallion greens, thinly sliced","to taste"]]],
  S:[["The day before",["Make the marinade","Boil {20} g sake and {20} g mirin, [20|20 s].","Turn the heat low and stir in {60} g miso until smooth. Don’t let it boil.","Add {30} g sugar and stir until it dissolves. Cool completely."],["Cure the fish","Dry the fish well and coat it all over.","Cover and refrigerate, *16 h*."]],["On the day",["Curl the scallion","Rinse the sliced greens, then leave in ice water until they curl. Dry."],["Broil low","Wipe the fish down to a thin film of marinade. Don’t rinse.","Low broiler, 10–15 cm away, about [600|10 min], until it flakes and the center reads *52–55 °C*."],["Torch","Torch the top until it browns and blisters."],["Serve","Scallion on top. Lemon on the side, so the juice doesn’t soften the crust."]]],
@@ -285,7 +285,7 @@ const N=[
  lead:'This one fixed the salt, but the cure still tasted a little light.',
  next:[['Cure','24 h instead of 16 h, for black cod only. Lean cod gets salty faster.'],['Pacific cod','Cook it sous vide at 50 °C with butter, then torch. It has less fat to protect it.']]},
 
-{id:'seafood-pasta',al:'Shellfish, mollusk, wheat, milk and sulfites.',title:'Seafood pasta bianco',base:2,ver:'v1',times:1,count:12,time:'50 min',yours:1,
+{id:'seafood-pasta',photo:[1100,1012,'v1 on the plate','pasta with shrimp, squid and mussels'],al:'Shellfish, mollusk, wheat, milk and sulfites.',title:'Seafood pasta bianco',base:2,ver:'v1',times:1,count:12,time:'50 min',yours:1,
  sub:'Mussels, shrimp and squid in white wine, garlic and butter. The shrimp shells flavor the oil, then get ground up and tossed back in.',
  facts:[['Time','50 min']],alt:'pasta with shrimp, squid rings and open mussels, scattered with parsley and garlic crumbs',note:PLAN,
  vb:[-140,-60,1800,1450],L:[['mussels',1640,90,-3,1360,104,1005,300,'end',[1180,120]],['shrimp',-120,1310,4,110,1225,660,935,0,[400,1230]],['squid',-120,85,-5,40,115,440,750,0,[70,500]],['garlic crumbs',1640,1310,-3,1470,1220,1255,845,'end',[1440,1000]]],
@@ -297,7 +297,7 @@ const N=[
  lead:'Pretty good. Strong and full of flavor, but a little greasier than I expected. Next time, lighter.',
  next:[['Less fat','10 g butter, down from 20 g, and no olive oil at the end. That’s 45 g of fat for two, down from 60 g.'],['Fresher','More lemon zest and parsley at the plate.'],['If it feels gritty','Grind the shells longer, or use half.'],['Someday','A red pasta with tomato paste and basil. That one will be its own dish.']]},
 
-{id:'bonito-crudo',al:'Fish, soy and wheat.',title:'Bonito crudo',base:4,ver:'v1',cooked:'11–12 October 2026',times:1,count:12,time:'2 h, plus overnight',yours:1,
+{id:'bonito-crudo',photo:[1100,880,'v1 on the plate','three stacks of torched bonito and apple in golden ponzu'],al:'Fish, soy and wheat.',title:'Bonito crudo',base:4,ver:'v1',cooked:'11–12 October 2026',times:1,count:12,time:'2 h, plus overnight',yours:1,
  sub:'Bonito torched until the skin chars, dipped in soy and sliced around tart apple. Cold tomato water ponzu, citrus and lime zest.',
  facts:[['Ahead','overnight'],['On the day','about 2 h']],alt:'stacks of torched bonito and apple in golden ponzu with citrus, flower petals and dots of green oil',note:'How long the soy dip took, and exactly how much soy, juice and shallot went into the ponzu, weren’t written down. Those are the planned amounts.',
  vb:[-160,-80,1820,1330],L:[['bonito',-140,45,-4,80,55,330,250,0,[220,90]],['apple',1640,50,-4,1470,75,1200,400,'end',[1350,180]],['grapefruit',1640,1180,-3,1330,1115,960,800,'end',[1100,1040]]],
@@ -309,7 +309,7 @@ const N=[
  lead:'It works. It just needs to taste of tomato.',
  next:[['Tomato','Cook the leftover pulp slowly in oil, until it’s brick red. Strain it, brush it on the fish and dot it on the ponzu.'],['Shallot','Into the ponzu 30 min ahead at most.'],['Shiso','Add a leaf to one of the stacks.'],['Kumquat','Use it in place of the apple in another.'],['Soy dip','10 s a side. I didn’t time it on v1.'],['Slices','Still about 1 cm, so the tomato oil is the one change across the whole plate.']]},
 
-{id:'donburi',al:'Egg, soy, wheat, milk and sulfites.',title:'Ribeye cap donburi',base:5,ver:'v1',times:1,count:13,time:'1 h 15 min',yours:1,
+{id:'donburi',photo:[948,1100,'v1 on the plate','slices of ribeye cap around rice and an egg yolk'],al:'Egg, soy, wheat, milk and sulfites.',title:'Ribeye cap donburi',base:5,ver:'v1',times:1,count:13,time:'1 h 15 min',yours:1,
  sub:'Ribeye cap over rice with a red wine, soy and garlic sauce. An egg in the middle, raw yolk or poached, and sharp raw shallot on the side.',
  facts:[['Time','1 h 15 min']],alt:'slices of pink ribeye fanned around rice with an egg yolk on top and small piles of dressed shallot',note:PLAN,
  vb:[-140,-50,1800,1390],L:[['ribeye cap',-120,1265,4,110,1180,440,790,0,[180,960]],['egg yolk',1640,80,-4,1340,98,915,370,'end',[1130,120]],['shallot',1640,1265,-3,1470,1180,990,965,'end',[1290,1100]]],
@@ -346,7 +346,7 @@ const N=[
  lead:'The fish, the sauce, the gobo and the skin all changed after the first cook. Next, cook this one.',
  next:[['If the plate is too busy','Leave out the skin first.'],['If the plate is too salty','Less roe before less cure.'],['If the sauce is grainy','Simmer the ginger longer before the cream.'],['If the fish breaks','A shorter sear, and move it with a fish spatula.'],['If the nest is dark or soggy','Dry the gobo longer and watch the oil.'],['If the skin isn’t crisp','Fry it at 180 °C instead.']]},
 
-{id:'golden-soup',al:'Mollusk (the dried scallop) and wheat (the Shaoxing wine). It also has pork.',title:'Golden chicken soup',base:6,ver:'v1',cooked:'24 October 2026',times:2,count:12,time:'4–6 h',yours:1,
+{id:'golden-soup',photo:[1018,1100,'v1 in the pot','a whole chicken in thick golden broth'],al:'Mollusk (the dried scallop) and wheat (the Shaoxing wine). It also has pork.',title:'Golden chicken soup',base:6,ver:'v1',cooked:'24 October 2026',times:2,count:12,time:'4–6 h',yours:1,
  sub:'A whole chicken in a thick, golden broth that sets to jelly when it’s cold. Chicken feet and a pork trotter give it the body. Made for sharing.',
  facts:[['Pressure cooker','about 4 h'],['Stove','about 6 h']],alt:'a whole yellow chicken in thick golden broth in a red pot, scattered with sliced scallion',cap:'I strained out the jujubes and goji, so you only see scallion here.',note:'Small bowls, about 150 ml each. I cooked the bird whole. Its weight, the steaming time and the salt weren’t written down.',
  vb:[-140,-130,1800,1440],L:[['whole chicken',1640,1260,-3,1270,1180,720,640,'end',[1010,1040]],['golden broth',-120,-30,-4,150,10,290,440,0,[240,190]]],
@@ -358,7 +358,7 @@ const N=[
  lead:'A little lighter, with something sharp next to it.',
  next:[['Blend it, don’t boil it','Strain out every small bone but keep all the fat. Then an immersion blender, 15 s at a time, until it’s cloudy. The blades stay under the surface.'],['Ginger and wine in the pot','20 g ginger and 15 g Shaoxing wine, as a first try.'],['Something sharp','A <a href="ginger-scallion-dip.html">ginger-scallion dip</a> on the side, for the chicken. Never in the pot.'],['Keep the goji','Strain out only the jujubes. Red goji look good against the gold, and they’re a little tart.'],['If it’s too heavy','350 g trotter, down from 500 g.'],['If it’s too sticky','Thin it with hot water at the end, and weigh how much. Blending boils nothing off, so start with 1700 g again.'],['Weigh it','The chicken, the finished broth and the salt.']]},
 
-{id:'creme-brulee',al:'Egg and milk.',title:'Crème brûlée',base:4,ver:'v1',changed:1,times:1,count:5,time:'1 h, plus a 2 h chill',yours:1,
+{id:'creme-brulee',photo:[1100,1100,'v1, my own dish. The recipe above is a general one.','a round white dish of crème brûlée with a browned sugar top'],al:'Egg and milk.',title:'Crème brûlée',base:4,ver:'v1',changed:1,times:1,count:5,time:'1 h, plus a 2 h chill',yours:1,
  sub:'Vanilla custard, baked slowly, with a thin sheet of burnt sugar.',
  facts:[['Ahead','2 h chill'],['Cooking','about 1 h']],alt:'a white ramekin of crème brûlée with a deep amber sugar crust',note:'This is a general recipe, not the exact one I used that day. It fits four wide, shallow dishes, 13–15 cm across.',
  L:[['vanilla custard',800,1145,-3,1080,1075,1000,770],['burnt sugar',60,100,-4,250,130,560,380]],

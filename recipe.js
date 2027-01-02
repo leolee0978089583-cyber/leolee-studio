@@ -29,7 +29,8 @@ const keepN=()=>{if(has()){notes.q=n;try{localStorage.setItem(KEY,JSON.stringify
 if(has()&&notes.q>=1&&notes.q<=12)n=Math.round(notes.q);
 /* the page of a next cook: the file says which version it follows */
 const after=document.body.dataset.after,todo="todo" in document.body.dataset;
-const F=[["taste","How it tasted","Too little, just right or too much: salt, acid, fat, sweet, bitter, savory, texture, fresh finish"],["wrong","What went wrong","Or any step that wasn’t clear"],["next","What to change next time",""]];
+const goal=[...document.querySelectorAll(".goal dd")].map(e=>e.textContent);
+const F=[["taste","How it tasted",(goal.length?"Did it reach the goal? Then: too little":"Too little")+", just right or too much: salt, acid, fat, sweet, bitter, savory, texture, fresh finish"],["wrong","What went wrong","Or any step that wasn’t clear"],["next","What to change next time",""]];
 
 /* Purpose, Tips and Note under each step title. Lines live in "N" in the page data: {"1":["purpose","tip"]} */
 const W=R.N||{},open={},wrote={};
@@ -45,7 +46,7 @@ if(keep&&top>0&&!$("dlg").open)scrollBy({top:box(keep).top-y,behavior:"instant"}
 /* tasting notes and export */
 const tasting=()=>`<h2>Tasting notes</h2><p class="small">Write while you eat. Send or download gives you the whole recipe with your notes in it. Until then, they’re only in this browser.</p>${F.map(([i,l,h])=>`<label>${l}<textarea data-f="${i}" rows="3" placeholder="${h}">${esc(notes.t[i]||"")}</textarea></label>`).join("")}${draft||todo?"":`<label class="ck"><input type="checkbox" data-n${notes.n?" checked":""}>I made the changes under Next cook</label>`}<div class="out"><button class="go" data-x="send">${navigator.share?"Send notes":"Email notes"}</button><button data-x="file">Download .md</button><button data-x="copy">Copy notes</button><button data-x="clear">Clear</button></div><p class="small say" role="status"></p><p class="small">Want to tell me how it went? Tap Copy notes, then message <a href="https://www.instagram.com/ymlee616/">@ymlee616</a> on Instagram.</p>`;
 /* notes on their own, short enough to paste into a message */
-const info=()=>{const a=nice(notes.d),z=nice(last()),day=a==z?z:`first note ${a}, last note ${z}`;return `- Date: ${day}\n- ${R.unit?`Makes: ${n} ${U()}`:`Servings: ${n}`}\n- Recipe: ${ver?`the ${ver} page, ${todo?"":notes.n?"with the Next cook changes, ":"Next cook changes not ticked, "}`:after?`the next cook after ${after}, not cooked before, `:draft?"a draft, not cooked before, ":""}${url}\n- Units on the page: ${imp?"oz and °F":"g and °C"}\n`};
+const info=()=>{const a=nice(notes.d),z=nice(last()),day=a==z?z:`first note ${a}, last note ${z}`;return `- Date: ${day}\n- ${R.unit?`Makes: ${n} ${U()}`:`Servings: ${n}`}\n- Recipe: ${ver?`the ${ver} page, ${todo?"":notes.n?"with the Next cook changes, ":"Next cook changes not ticked, "}`:after?`the next cook after ${after}, not cooked before, `:draft?"a draft, not cooked before, ":""}${url}\n- Units on the page: ${imp?"oz and °F":"g and °C"}\n${goal.length?`- The problem last time: ${goal[0]}\n- The goal this time: ${goal[1]}\n`:""}`};
 const oldNotes=()=>Object.keys(notes.s).filter(k=>!flat.some(s=>s[0]==k)&&notes.s[k].trim()).map(k=>`### ${k}\n\n${notes.s[k].trim()}\n`);
 const tasted=()=>{const t=F.filter(([i])=>notes.t[i]?.trim()).map(([i,l])=>`### ${l}\n\n${notes.t[i].trim()}\n`);return t.length?["## Tasting\n",...t]:[]};
 const notesOnly=()=>{const steps=flat.map((s,i)=>notes.s[s[0]]?.trim()?`### ${i+1}. ${s[0]}\n\n${notes.s[s[0]].trim()}\n`:"").filter(Boolean),old=oldNotes();

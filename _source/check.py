@@ -147,7 +147,7 @@ async def main():
         # the next cook of a dish: the button leads there, the page leads back, and its notes file says what it is
         if await pg.locator("#next-v .todo a").count():
             x=await pg.locator("#next-v .todo a").get_attribute("href");ok("the next cook has its page",x==n+"-next.html" and os.path.exists(os.path.join(SITE,x)),x);ok("no tick box when the next cook has its own page",not ticked)
-        if n.endswith("-next"):ok("the next cook links back",await pg.locator(f'.from a[href="{n[:-5]}.html"]').count()==1);ok("the file says it is the next cook","the next cook after v" in t,t[:300])
+        if n.endswith("-next"):ok("the next cook links back",await pg.locator(f'.from a[href="{n[:-5]}.html"]').count()==1);g=await pg.locator(".goal dd").all_inner_texts();ok("the next cook has a problem and a goal, and the file has both",len(g)==2 and all(x and x in t for x in g),str(g)[:200]);ok("the file says it is the next cook","the next cook after v" in t,t[:300])
         ok("script errors",not errs,errs);await cx.close()
     await b.close()
 srv=subprocess.Popen([sys.executable,"-m","http.server",str(PORT),"--bind","127.0.0.1","-d",SITE],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
