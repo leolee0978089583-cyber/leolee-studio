@@ -28,7 +28,7 @@ const C=only?[]:[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus'],
 ['Drinks','matcha-latte',['matcha-latte','sicilian-coffee','mulled-zinfandel'],[]],
 ['Sweets','creme-brulee',['creme-brulee','rice-pudding','piped-butter-cookies','apple-oatmeal-cookies'],['toasted-rice-pudding','brown-butter-banana-bread']],
 ['Garnishes','basil-oil',['basil-oil','garlic-chips','raspberry-gel','pickled-shallot','tomato-oil'],['ginger-scallion-dip','pickled-lemon','pickled-kumquat']],
-['Sauces and stocks','veal-stock',['soy-pan-sauce'],['dashi','veal-stock','roast-chicken-stock','blended-consomme','ice-filtered-consomme','peppercorn-sauce','red-wine-sauce']]];
+['Sauces and stocks','veal-stock',['soy-pan-sauce','roast-chicken-stock'],['dashi','veal-stock','blended-consomme','ice-filtered-consomme','peppercorn-sauce','red-wine-sauce']]];
 if(frozen.length||frozenDrafts.length)C.push(['Frozen',(frozen[0]||frozenDrafts[0]).id,frozen.map(d=>d.id),frozenDrafts.map(d=>d.id)]);
 const ALL=only?(frozen[0]||frozenDrafts[0]).id:'donburi'; // the picture on the "All recipes" tile
 const FRONT=only?[...frozen,...frozenDrafts].slice(0,7).map(d=>d.id):['ny-strip','bonito-crudo','seafood-pasta','tartare','pizzetta','matcha-latte','piped-butter-cookies']; // the homepage: the first one is the big one

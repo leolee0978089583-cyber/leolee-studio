@@ -51,7 +51,7 @@ export const menu={
  'veal-stock':'veal · onion · thyme · bay leaf',
  'peppercorn-sauce':'black pepper · cognac · cream',
  'red-wine-sauce':'red wine · ruby port · shallot',
- 'roast-chicken-stock':'roast chicken · onion · carrot · garlic',
+ 'roast-chicken-stock':'chicken · onion · carrot · white wine',
  'blended-consomme':'chicken · carrot · leek',
  'ice-filtered-consomme':'chicken · gelatin',
 };
