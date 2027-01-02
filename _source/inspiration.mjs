@@ -31,3 +31,48 @@ export const inspiration={
 };
 // Nothing is lost when these leave the bottom of the page: the line above says all of it.
 export const moved=['ny-strip','beurre-blanc','tartare','sicilian-coffee','rice-pudding','squash-salad','fried-chicken','miso-black-cod','bonito-crudo','donburi','golden-soup'];
+
+// What to pay attention to when you eat it, one to three short sentences. Every dish with notes in its sketch gets one (Leo's ask, 1 January 2027).
+// It sits under the inspiration. A dish with no inspiration shows only this, behind a link called "What to enjoy".
+export const enjoy={
+ 'ny-strip':'The beef and its dark crust. Try a bite with only the sauce, then one with a little raspberry, and see how much lighter the second one feels.',
+ 'beurre-blanc':'The beef and the sauce together, not the sauce alone. Under the butter, look for the dashi, savory and a little smoky.',
+ 'tartare':'How soft and clean raw fillet is. Then the small, sour crunch of cornichon and caper.',
+ 'pizzetta':'How thin and crisp the wrapper is, so eat it right away. Then salty ham against a juicy tomato.',
+ 'sicilian-coffee':'The coffee, with the lemon right behind it. Smell it before you drink.',
+ 'matcha-latte':'The tea. Grassy first, then a clean bitterness at the end of each sip, under the cold milk.',
+ 'rice-pudding':'Warm apple on cold pudding. Get both on one spoon, with some of the crumb.',
+ 'piped-butter-cookies':'The taste of the butter, and two textures in one bite: crisp ridges and a sandy middle.',
+ 'sake-clam-soup':'The broth that the clams make themselves. Sip it first, then take a clam with a thread of ginger.',
+ 'salmon-ochazuke':'The salmon, smoky on top and soft underneath. Then a sip of tea, which clears the fat before the next bite.',
+ 'wagyu-two-ways':'How soft and rich the beef is. Start with the pepper and thyme, then the shallot, and see how the vinegar changes the same meat.',
+ 'reverse-sear-ribeye':'The ribeye’s fat and its crust, in the same bite. Drag each slice through a little sauce, not a lot.',
+ 'mulled-zinfandel':'The smell first, warm spice and orange peel. Then the wine, which should still taste like wine.',
+ 'apple-oatmeal-cookies':'Brown butter and toasted oats, with a little salt on top. Eat them warm.',
+ 'octopus':'The charred suckers, crisp outside and soft inside. Take some tomato with them.',
+ 'squash-salad':'How sweet the squash is next to its own char. Don’t eat it straight from the fridge, because cold hides the lemon and the mint.',
+ 'fried-chicken':'The rough, loud crust, and then the raw basil. Try the first piece without the mayo.',
+ 'miso-black-cod':'How silky the fish is, and how it falls into big flakes. Then the blistered edge, sweet and a little bitter.',
+ 'seafood-pasta':'The sauce, which tastes of the shells and not only of butter. Each kind of seafood has its own bite, so try them one by one.',
+ 'bonito-crudo':'The smoky skin against the soft, raw middle. Take fish and apple together.',
+ 'donburi':'The ribeye cap: its soft, juicy fat and its smoky edge. Try one slice on its own. Then break the egg, and take beef, rice and shallot together.',
+ 'golden-soup':'How thick it is. Small sips, then some noodles or rice, and the clean, juicy chicken next to it.',
+ 'creme-brulee':'The first crack. Get the bitter sugar and the cold cream on the same spoon.',
+ 'akadashi-bordelaise':'The browned mushrooms, with wine and miso behind them.',
+ 'soy-pan-sauce':'The taste of the steak pan. Put it under the meat, so the crust stays crisp.',
+ 'goat-cheese-danbing':'Cold cheese in a hot, crisp wrapper. Take the first bite without ketchup.',
+ 'koji-calamari':'Sweet, tender squid with a real char. Then the tentacles, the same squid but crisp.',
+ 'beef-tendon-oden':'How the tendon feels, soft and sticky. Then a piece of daikon, full of broth.',
+ 'beef-wellington':'All the layers in one bite: pink beef, dark mushrooms, crisp pastry. Then a little sauce.',
+ 'brown-butter-banana-bread':'Ripe banana and brown butter. Get some of the crisp top with the soft middle.',
+ 'king-salmon-confit':'How silky the salmon is under its one seared side. Taste it alone first, then with the sauce and a slice of kumquat.',
+ 'octopus-terrine':'The octopus, clean, firm and cold. Then add some pepper gel, and the rice paper for the crunch.',
+ 'squash-pasta':'One vegetable, three ways in the same bite: a sweet sauce, charred chunks and crisp chips.',
+ 'mushroom-risotto':'Mushroom in every grain of rice. Smell the truffle first, before you stir.',
+ 'rockfish-mosaic':'Look at the pattern first. Then the clean fish and the nori, with only a little sauce on each slice.',
+ 'coconut-curry-salmon':'How soft the top of the salmon is. Taste it on its own, then with the curry around it.',
+ 'maitake-akadashi':'The mushroom, with crisp, dark edges and a meaty middle. Sip the soup in between.',
+ 'toasted-rice-pudding':'The rice and the milk. Take a plain spoonful first, then one with warm apple.',
+ 'peppercorn-sauce':'Two kinds of pepper, one hot and one fresh. You should taste both through the cream.',
+ 'red-wine-sauce':'Dark, deep wine with a sharp end. A little is enough on a rich steak.',
+};

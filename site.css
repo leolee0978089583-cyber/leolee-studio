@@ -158,7 +158,12 @@ header .glass{display:flex;align-items:center;justify-content:center;min-width:3
 .hero h1{font-size:clamp(54px,5.9vw,88px)}.menu{font-size:clamp(16.5px,1.9vw,24px);font-weight:650;line-height:1.35;margin-top:22px}.menu span{white-space:nowrap}.menu i{font-style:normal;margin-inline:.1em;color:var(--walnut)}.menu+.sub{margin-top:12px}
 .hero .sub{font-size:clamp(18px,1.65vw,21px)}.hero .facts{font-size:17px}.hero figcaption{font-size:17px;margin-top:8px}.hero text{font-size:88px}
 @media(max-width:760px){.hero h1{font-size:clamp(50px,15vw,88px)}.hero figcaption{font-size:16px}.menu{font-size:clamp(18px,4.9vw,24px);margin-top:16px}}
-/* Inspiration and Flavor balance: closed until you tap, one pale card at a time, in the same style as Purpose and Tips */
-.more{margin-top:12px;max-width:31em}.more .lk{display:flex;flex-wrap:wrap;gap:0 24px}.more button{border:0;padding:0;background:none;min-height:40px;min-width:0;font-size:17px;font-weight:650;color:var(--oilink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}.more button[aria-expanded=true]{color:var(--ink);text-decoration-thickness:3px}
-.more .card{background:var(--card);text-align:left;border-radius:6px;padding:14px 18px;margin-top:4px;font-size:17px;line-height:1.4}.more .card[hidden]{display:none}.more .card p,.more dl,.more dd{margin:0}.more dl div+div{margin-top:12px}.more dt{font-weight:650}.more+.facts{margin-top:12px}
-@media(max-width:1000px){.more .card{padding:12px 14px;font-size:16px}}
+/* Search on the Tips page */
+#tfind{padding-bottom:clamp(28px,4vw,44px)}#tfind label{font-size:19px;font-weight:650}#tfind .sb{margin-top:10px}#tfind .chips{margin-top:14px}.tg[hidden],.tg dl>div[hidden]{display:none}
+/* Inspiration under the title, and a note behind every name in the sketch. Closed until you tap, one pale card at a time */
+.hero .more{margin-top:12px;max-width:31em;text-align:left}.more button,.also button{border:0;padding:0;background:none;min-height:40px;min-width:0;font-size:17px;font-weight:650;color:var(--oilink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}.more button[aria-expanded=true],.also button[aria-expanded=true]{color:var(--ink);text-decoration-thickness:3px}
+.hero .card{background:var(--card);text-align:left;border-radius:6px;padding:14px 18px;margin-top:4px;font-size:17px;line-height:1.45}.hero .card[hidden],.also[hidden]{display:none}.hero .card p{margin:0}.hero .card p+p{margin-top:10px}.more+.facts{margin-top:12px}
+.taste{max-width:34em;margin:6px auto 0;scroll-margin:90px 0 16px}.taste>p{text-align:center;margin:0;font-size:17px}.taste .card{margin-top:8px}.taste .card b{display:block}.also{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;padding:4px 18px 0;font-size:17px}
+.tap{cursor:pointer}.tap:focus{outline:none}.tap rect,.tap circle{fill:transparent}.tap:focus-visible rect{stroke:var(--ink);stroke-width:6}.tap line{stroke:var(--oilink);stroke-width:5;stroke-linecap:round}.tap[aria-expanded=true] line{stroke:var(--ink);stroke-width:12}
+@media(max-width:1000px){.hero .card{padding:12px 14px;font-size:16px}.taste>p{font-size:16px}.also{padding-inline:14px}}
+@media print{.taste{display:none}}

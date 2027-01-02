@@ -14,11 +14,11 @@ Run it from the main folder. Needs Node 18 or newer, nothing else.
 | `recipes/recipes.mjs` | Cooked dishes, except frozen desserts | R&D Kitchen project |
 | `drafts/drafts.mjs` | Recipes not cooked yet | R&D Kitchen project |
 | `frozen/recipes.mjs`, `frozen/drafts.mjs` | Frozen desserts, made and not made yet | Gelato Studio project |
-| `tips.mjs` | The Kitchen tips page | R&D Kitchen project |
+| `tips.mjs` | The Kitchen tips page. A tip’s third part is extra words for its search box, never shown. The search itself is `tips.js` | R&D Kitchen project |
 | `search.mjs` | Style words, other names for ingredients, and the shortcuts under the search box | R&D Kitchen project |
 | `menu.mjs` | The line under each title: main ingredient first, two to four names, one line on a small phone. A frozen dessert can carry its own instead, as `menu:'milk · vanilla'` in its recipe | R&D Kitchen project |
-| `inspiration.mjs` | Where the idea came from, one or two sentences, opens under the title. Only what Leo said, never a guess. A dish without one is fine. A frozen dessert can carry its own, as `insp` | R&D Kitchen project |
-| `balance.mjs` | “Flavor balance”, opens under the title next to Inspiration. Three to six lines: an ingredient, and what it does for the rest. Three or four sentences for the lead, two to four for the others, no amounts. If an ingredient has no job, take it out of the dish. Never invent how it tasted | R&D Kitchen project |
+| `inspiration.mjs` | Opens under the title. `inspiration`: where the idea came from, one or two sentences. Only what Leo said, never a guess. A dish without one is fine. `enjoy`: what to pay attention to when you eat it. Every dish with notes in its sketch has one. A frozen dessert can carry its own, as `insp` and `enjoy` | R&D Kitchen project |
+| `balance.mjs` | The note behind every name in the sketch. `B`: main characters, what each one does for the dish. `SUPPORT`: secondary things, which can be there for the look. `AT`: which note a sketch name opens, when the words differ. The build stops if a name has no note. No amounts. Never invent how it tasted | R&D Kitchen project |
 | `build.mjs`, `../site.css`, `../recipe.js`, `../search.js` | Page design, shared by everything | R&D Kitchen project |
 | `painter/` | The scripts that draw the plates | shared |
 | `og.py` | Makes the picture for shared links | shared |

@@ -5,11 +5,11 @@ import {recipes} from './recipes/recipes.mjs';
 import {drafts} from './drafts/drafts.mjs';
 import {recipes as frozen} from './frozen/recipes.mjs';
 import {drafts as frozenDrafts} from './frozen/drafts.mjs';
-import {tips,credit} from './tips.mjs';
+import {tips,credit,tipTries} from './tips.mjs';
 import {tags,also,skip,tries,proper} from './search.mjs';
 import {menu} from './menu.mjs';
-import {inspiration,moved} from './inspiration.mjs';
-import {balance} from './balance.mjs';
+import {inspiration,moved,enjoy} from './inspiration.mjs';
+import {balance,support,noteFor} from './balance.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.join(here,'..');
 const pv=process.argv.indexOf('--preview'),preview=pv>0,out=preview?path.resolve(process.argv[pv+1]):root;
 fs.mkdirSync(out,{recursive:true});
@@ -49,10 +49,14 @@ for(const c of C){for(const i of c[2])if(!ids.includes(i))throw Error('Unknown d
 for(const d of [...D,...DRAFTS])if(!C.some(c=>c[2].includes(d.id)||c[3].includes(d.id)))throw Error('In no collection: '+d.id);
 for(const i of FRONT)if(!ids.includes(i))throw Error('Not a cooked dish, so not for the homepage: '+i);
 for(const d of [...D,...DRAFTS])if(!d.al)throw Error('No allergen line: '+d.id);
-// Two links under the description, one pale card at a time: where the idea came from, and what each ingredient does in the bite.
-const more=d=>{const m=[d.insp&&['Inspiration',`<p>${nb(d.insp)}</p>`],d.balance&&['Flavor balance',`<dl>${d.balance.map(([n,j])=>`<div><dt>${n}</dt><dd>${nb(j)}</dd></div>`).join('')}</dl>`]].filter(Boolean);return m.length?`\n<div class="more"><div class="lk">${m.map(([n],i)=>`<button type="button" aria-expanded="false" aria-controls="more${i}">${n}</button>`).join('')}</div>${m.map(([,h],i)=>`<div class="card" id="more${i}" hidden>${h}</div>`).join('')}</div>`:''};
+// Under the description: where the idea came from, and what to enjoy. One pale card.
+const more=d=>d.insp||d.enjoy?`\n<div class="more"><button type="button" aria-expanded="false" aria-controls="insp">${d.insp?'Inspiration':'What to enjoy'}</button><div class="card" id="insp" hidden>${d.insp?`<p>${nb(d.insp)}</p>`:''}${d.enjoy?`<p>${d.insp?'<b>What to enjoy.</b> ':''}${nb(d.enjoy)}</p>`:''}</div></div>`:'';
+// The sketch: every name opens its note, one at a time. What the sketch doesn't name is listed under the open note.
+const notes=d=>{if(!d.notes)return'';const at=d.L.map(l=>noteFor(d.id,l[0],d.notes)),also=d.notes.map((x,i)=>i).filter(i=>!at.includes(i));
+return`<div class="taste"><p class="small">Tap a name to see what it does.</p>${d.notes.map(([n,j],i)=>`<div class="card" id="n${i}" hidden><p><b>${n}</b>${nb(j)}</p></div>`).join('')}${also.length?`<div class="also" hidden><span>Also in it:</span>${also.map(i=>`<button type="button" aria-expanded="false" aria-controls="n${i}">${d.notes[i][0]}</button>`).join('')}</div>`:''}</div>`};
 for(const i in balance){if(![...D,...DRAFTS].some(d=>d.id===i))throw Error('Flavor balance for a dish that isn’t here: '+i);if(balance[i].length<3||balance[i].length>6||balance[i].some(x=>x.length!==2))throw Error('Flavor balance needs three to six lines of name|job: '+i);balance[i].forEach(([n,j],x)=>{const c=j.match(/[.!?](?= |$)/g)?.length||0;if(/\d\s?(g|kg|ml|°C)\b|\d\s?°C/.test(j))throw Error(`Flavor balance: no amounts: ${i}, ${n}`);if(c<(x?2:3)||c>4)throw Error(`Flavor balance: the lead needs three or four sentences, the rest two to four: ${i}, ${n}`)})}
-for(const d of [...D,...DRAFTS])d.balance||=balance[d.id];
+for(const i in support){if(!balance[i])throw Error('Supporting notes for a dish with no main ones: '+i);support[i].forEach(([n,j])=>{const c=j?.match(/[.!?](?= |$)/g)?.length||0;if(c<1||c>3)throw Error(`Supporting note needs one to three sentences: ${i}, ${n}`)})}
+for(const d of [...D,...DRAFTS]){d.balance||=balance[d.id];d.enjoy||=enjoy[d.id];if(!d.balance)continue;d.notes=[...d.balance,...(support[d.id]||[])];if(!d.L?.length)throw Error('No names in the sketch: '+d.id);for(const l of d.L)if(noteFor(d.id,l[0],d.notes)<0)throw Error(`“${l[0]}” in the sketch has no note: ${d.id}`);for(const x of support[d.id]||[])if(!d.L.some(l=>d.notes[noteFor(d.id,l[0],d.notes)]===x))throw Error(`Supporting note with no name in the sketch: ${d.id}, ${x[0]}`);if(!d.enjoy)throw Error('Say what to enjoy: '+d.id)}
 for(const i in inspiration)if(![...D,...DRAFTS].some(d=>d.id===i))throw Error('Inspiration for a dish that isn’t here: '+i);
 for(const d of [...D,...DRAFTS]){d.insp||=inspiration[d.id];if(moved.includes(d.id))d.story=d.story.filter(x=>x[0]!=='Where it came from')}
 // The menu line under the title. A frozen dessert can carry its own, as `menu` in its recipe.
@@ -92,7 +96,7 @@ write(d.id+'.html',head(d.title+(d.draft?' (not cooked yet)':'')+', Leo Lee',pla
 <section class="hero w${d.img?'':' plain'}"><div>${d.draft?'<p class="tag">Not cooked yet</p>':''}<h1 class="mk">${nt(d.title)}</h1>${d.menu?`<p class="menu">${d.menu.split(' · ').map(x=>`<span>${x}</span>`).join('<i> · </i>')}</p>`:''}<p class="sub">${d.sub}</p>${more(d)}
 <p class="facts">${d.draft?`<span><b>Last changed</b> ${nb(d.draft)}</span>`:`<span><b>Times cooked</b> ${d.times}</span><span><b>${d.ver}</b>${d.how?', '+d.how:d.changed?', changed since I cooked it':d.cooked?', '+d.cooked:', as cooked'}</span>`}${d.facts.map(([a,b])=>`<span><b>${a}</b> ${nb(b)}</span>`).join('')}</p>
 <button class="go" id="start">Start cooking</button></div>${d.img?`
-<figure><svg class="art" viewBox="${(d.vb||[0,0,d.iw,d.ih]).join(' ')}" role="img" aria-label="Pastel sketch: ${d.alt}"><image href="${d.img}" width="${d.iw}" height="${d.ih}"/>${d.raw||(d.L||[]).map(lab).join('')}</svg>${d.draft?`<figcaption class="small">${d.cap||'Drawn from the recipe. I haven’t made it yet.'}</figcaption>`:d.yours?(d.cap?`<figcaption class="small">${d.cap}</figcaption>`:''):`<figcaption class="small">${d.cap||'Drawn from the recipe. No photo of this one yet.'}</figcaption>`}</figure>`:''}</section>
+<figure><svg class="art" viewBox="${(d.vb||[0,0,d.iw,d.ih]).join(' ')}" role="${d.notes?'group':'img'}" aria-label="Pastel sketch: ${d.alt}"><image href="${d.img}" width="${d.iw}" height="${d.ih}"/>${d.raw||(d.L||[]).map(l=>d.notes?`<g class="tap" role="button" tabindex="0" aria-expanded="false" aria-controls="n${noteFor(d.id,l[0],d.notes)}">${lab(l)}</g>`:lab(l)).join('')}</svg>${notes(d)}${d.draft?`<figcaption class="small">${d.cap||'Drawn from the recipe. I haven’t made it yet.'}</figcaption>`:d.yours?(d.cap?`<figcaption class="small">${d.cap}</figcaption>`:''):`<figcaption class="small">${d.cap||'Drawn from the recipe. No photo of this one yet.'}</figcaption>`}</figure>`:''}</section>
 <div class="w cook">${d.warn?`<p class="warn">${nb(d.warn)}</p>`:''}
 <section id="ingredients"><div class="ih"><h2>Ingredients</h2><div class="un" role="group" aria-label="Units"><button data-u="g" aria-pressed="true">g, °C</button><button data-u="oz" aria-pressed="false">oz, °F</button></div></div><div class="srv"${d.fixed?' style="display:none"':''}><button id="less" aria-label="Fewer servings">−</button><output id="n">${d.base}</output><button id="more" aria-label="More servings">+</button><span id="unit">${d.unit?d.unit[d.base>1?1:0]:'servings'}</span></div>
 <p class="small"${d.fixed?' style="margin-top:10px"':''}>${d.draft?'A plan, not a tested recipe. ':''}${d.fixed?'':`Every amount rescales, in the method too. Times are for ${['','one','two','three','four','five','six'][d.base]}${d.unit?' '+d.unit[d.base>1?1:0]:''}.`}${d.note?(d.fixed?'':' ')+nb(d.note):''}</p><div id="ing"></div></section>
@@ -150,18 +154,22 @@ all('.tiles button').forEach(b=>b.onclick=()=>pick(b.dataset.c));all('#pc button
 <script type="application/json" id="idx">${JSON.stringify(IDX).replace(/</g,'\\u003c')}</script><script src="${ver('search.js')}"></script>
 </body></html>`);
 // ---------- kitchen tips ----------
+{const T=tips.flatMap(g=>g.slice(1)).map(t=>t.join(' ').toLowerCase());for(const w of tipTries)if(!T.some(t=>w.split(' ').every(x=>t.includes(x))))throw Error('This tips shortcut finds nothing: '+w)}
 write('tips.html',head('Kitchen tips, Leo Lee','Small things that save time, or save a dish.','tips.html','donburi')+`
 <body class="tipp">
 <header class="w"><a class="mk" href="index.html">Leo Lee</a><nav><a href="recipes.html">All recipes</a><a href="tips.html" aria-current="page">Tips</a><a href="index.html#about">About</a></nav></header>
 <main class="w"><div class="th"><h1>Kitchen tips</h1><p>Small things that save time, or save a dish.</p></div>
-${tips.map(([g,...l])=>`<section class="tg"><h2>${g}</h2><dl>${l.map(([a,b])=>`<div><dt>${a}</dt><dd>${nb(b)}</dd></div>`).join('')}</dl></section>`).join('')}
+<section id="tfind"><form role="search"><label for="q">Search the tips</label><div class="sb"><input id="q" type="search" placeholder="garlic, too salty, freeze" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button type="button" id="clear" hidden>Clear</button></div></form>
+<div class="chips" id="tries" role="group" aria-label="Try a word">${tipTries.map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('')}</div><p id="found" role="status"></p></section>
+${tips.map(([g,...l])=>`<section class="tg"><h2>${g}</h2><dl>${l.map(([a,b,w=''])=>`<div data-also="${also.filter(x=>x[0].test((a+' '+b).toLowerCase())).map(x=>x[1]).concat(w).filter(Boolean).join(' ')}"><dt>${a}</dt><dd>${nb(b)}</dd></div>`).join('')}</dl></section>`).join('')}
 <p class="small credit">${credit}</p>
 </main>${foot}
+<script src="${ver('tips.js')}"></script>
 </body></html>`);
 
 // ---------- the list of pages for search engines ----------
 if(!preview){const pages=['','recipes.html','tips.html',...D.map(d=>d.id+'.html'),...DRAFTS.map(d=>d.id+'.html')];
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p=>`<url><loc>${SITE+p}</loc></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`)}
-if(preview)for(const f of ['site.css','recipe.js','search.js','marker.woff2','hanken.woff2','paper.jpg','strip.jpg',...[...D,...DRAFTS].filter(d=>d.img).map(d=>d.img)])fs.copyFileSync(path.join(root,f),path.join(out,f));
+if(preview)for(const f of ['site.css','recipe.js','search.js','tips.js','marker.woff2','hanken.woff2','paper.jpg','strip.jpg',...[...D,...DRAFTS].filter(d=>d.img).map(d=>d.img)])fs.copyFileSync(path.join(root,f),path.join(out,f));
 console.log(`${D.length} cooked (${frozen.length} frozen), ${DRAFTS.length} drafts -> ${out}`);

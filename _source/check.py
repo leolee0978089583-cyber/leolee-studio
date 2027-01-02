@@ -1,8 +1,8 @@
 """Checks the site in Chrome. Usage: python3 _source/check.py SITE_FOLDER [page ...]   (no page = every recipe page, then index, recipes and tips)
-Needs Python playwright and Chrome. Set CHROME if it isn't at /usr/bin/google-chrome. Screenshots go to /tmp/recipe-check."""
+Needs Python playwright and Chrome. Set CHROME if it isn't at /usr/bin/google-chrome. To run parts side by side, name the pages and give each run its own PORT. Screenshots go to /tmp/recipe-check."""
 import re,asyncio,glob,json,os,subprocess,sys
 from playwright.async_api import async_playwright
-SITE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else ".");OUT="/tmp/recipe-check/";os.makedirs(OUT,exist_ok=True)
+SITE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else ".");PORT=int(os.environ.get("PORT",8137));OUT="/tmp/recipe-check/";os.makedirs(OUT,exist_ok=True)
 recipes=sorted(os.path.basename(f)[:-5] for f in glob.glob(SITE+"/*.html") if 'id="data"' in open(f,encoding="utf-8").read())
 pages=sys.argv[2:] or recipes+["index","recipes","tips"]
 # Amounts stuck to a word: "30gbutter", "with30 g", "30 gbutter". Words are checked against the ones the recipes use, so "1 garlic" is fine.
@@ -32,6 +32,10 @@ TITLE="""()=>{const h=document.querySelector(".hero h1"),f=document.querySelecto
 # An arrow never runs through a word, its own or another one. Bigger label type is what caused it.
 ARROW="""async()=>{await document.fonts.load("88px Marker");const svg=document.querySelector("svg.art");if(!svg)return[];const bad=[],ts=[...svg.querySelectorAll("text")],ps=[...svg.querySelectorAll("path")];for(const t of ts){const b=t.getBBox(),x=+t.getAttribute("x"),y=+t.getAttribute("y"),d=-t.getAttribute("transform").match(/rotate\\(([-\\d.]+)/)[1]*Math.PI/180,f=+getComputedStyle(t).fontSize.slice(0,-2);for(const p of ps){const L=p.getTotalLength();for(let k=0;k<=L;k+=4){const q=p.getPointAtLength(k),u=x+(q.x-x)*Math.cos(d)-(q.y-y)*Math.sin(d),v=y+(q.x-x)*Math.sin(d)+(q.y-y)*Math.cos(d);if(u>b.x-4&&u<b.x+b.width+4&&v>y-f*.62&&v<y+f*.3){bad.push(t.textContent);break}}}}return[...new Set(bad)]}"""
 ROWS="""()=>{const b=[],c=[...document.querySelectorAll(".six .dish")].map(a=>({n:a.querySelector(".mk").textContent,p:a.querySelector("img").getBoundingClientRect(),m:a.querySelector(".mk").getBoundingClientRect(),s:a.querySelector(".small").getBoundingClientRect()}));const rows={};c.forEach(x=>(rows[Math.round(x.p.top/20)]??=[]).push(x));for(const r of Object.values(rows))for(const k of["p","m","s"])if(Math.max(...r.map(x=>x[k].top))-Math.min(...r.map(x=>x[k].top))>1.5)b.push("not in line: "+r.map(x=>x.n).join(", "));const n=Object.values(rows).map(r=>r.length);if(innerWidth>560&&n.join()!="3,3")b.push("rows of "+n);if(innerWidth>1100){const e=Math.max(...[...document.querySelectorAll(".top .small")].map(x=>x.getBoundingClientRect().bottom))+scrollY;if(e>innerHeight)b.push("the front dishes don't fit one screen: "+Math.round(e)+" of "+innerHeight)}return b}"""
+# A name in the sketch is pressed where a person would: on the word, not on the middle of its arrow.
+async def press(pg,b,sel):
+    if sel!=".tap":await b.click();return
+    r=await b.locator("rect").bounding_box();await pg.mouse.click(r["x"]+r["width"]/2,r["y"]+r["height"]/2)
 fails=0
 def ok(name,good,info=""):
     global fails
@@ -47,7 +51,7 @@ async def front(pg):
     await links(pg);bad=await pg.evaluate(CARDS);ok("cards",not bad,bad[:4]);n=await pg.locator(".dish").count();ok("one big dish and six small ones",n==7,n);bad=await pg.evaluate(ROWS);ok("dishes in line",not bad,bad)
     if pg.viewport_size["width"]==1280:await pg.set_viewport_size({"width":1190,"height":650});await pg.wait_for_timeout(150);bad=await pg.evaluate(ROWS);ok("dishes in line on a small laptop",not bad,bad)
     ok("nothing uncooked on the homepage",not await pg.locator("#plans,#drafts").count());ok("a way to all the recipes",await pg.locator('.more a[href="recipes.html"]').is_visible())
-    await pg.goto("http://127.0.0.1:8137/index.html?q=miso");await pg.wait_for_url("**/recipes.html?q=miso");ok("old search links still work",await pg.locator("#found").inner_text()!="")
+    await pg.goto(f"http://127.0.0.1:{PORT}/index.html?q=miso");await pg.wait_for_url("**/recipes.html?q=miso");ok("old search links still work",await pg.locator("#found").inner_text()!="")
 async def home(pg):
     await links(pg)
     bad=await pg.evaluate(CARDS);ok("cards",not bad,bad[:4])
@@ -80,18 +84,32 @@ async def tips(pg):
     await links(pg)
     bad=await pg.evaluate('()=>[...document.querySelectorAll(".tg")].flatMap(g=>{const t=[...g.querySelectorAll("dl>div")];return(t.length&&g.querySelector("h2").textContent.trim()?[]:["empty group"]).concat(t.filter(d=>!d.querySelector("dt")?.textContent.trim()||!d.querySelector("dd")?.textContent.trim()).map(d=>d.textContent||"blank tip"))})');n=await pg.locator(".tg dt").count()
     ok("tips",n>0 and not bad,bad[:4]);ok("credit for the video",await pg.locator(".credit a").count()>0)
+    see=lambda:pg.evaluate('()=>[...document.querySelectorAll(".tg dt")].filter(e=>e.offsetParent).map(e=>e.textContent)');names=await see();miss=[]
+    for t in names:
+        await pg.fill("#q",t)
+        if t not in await see():miss.append(t)
+    ok("every tip is found by its title",not miss,miss[:4])
+    for b in await pg.locator("#tries button").all():
+        t=await b.inner_text();await b.click();g=await see();ok("tips shortcut "+t,0<len(g)<len(names) and (await pg.locator("#found").inner_text()).startswith(f"{len(g)} tip"),g)
+    for q,want in(("garlick","Peel a lot of garlic"),("lemon","Zest first, then juice"),("mayonnaise","The mayo split"),("too salty","It’s too salty"),("EGGS","Crack eggs on the counter")):
+        await pg.fill("#q",q);ok("tips search "+q,want in await see(),await see())
+    await pg.fill("#q","qzxv");ok("no tip found says so",not await see() and not await pg.locator(".tg:visible").count() and "Nothing for" in await pg.locator("#found").inner_text())
+    ok("no sideways scroll in tips search",await pg.evaluate("document.documentElement.scrollWidth<=innerWidth"));await pg.click("#clear");ok("clear brings every tip back",await see()==names)
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome"),args=["--no-sandbox"])
     for n in pages:
       for size,w,h in(("desk",1280,800),("tablet",820,1100),("phone",390,844),("small",360,640)):
-        print(n,size);cx=await b.new_context(viewport={"width":w,"height":h},accept_downloads=True);pg=await cx.new_page();errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto(f"http://127.0.0.1:8137/{n}.html");await pg.wait_for_timeout(300);await pg.add_style_tag(content="html{scroll-behavior:auto!important}")
+        print(n,size);cx=await b.new_context(viewport={"width":w,"height":h},accept_downloads=True,reduced_motion="reduce");pg=await cx.new_page();errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
+        await pg.goto(f"http://127.0.0.1:{PORT}/{n}.html");await pg.wait_for_timeout(300);await pg.add_style_tag(content="html{scroll-behavior:auto!important}")
         bad=await pg.evaluate(LAB);ok("labels",not bad,bad);bad=await pg.evaluate(TITLE);ok("title",not bad,bad);bad=await pg.evaluate(ARROW);ok("arrow through a word",not bad,bad);ok("menu line under the title",n in("index","recipes","tips") or await pg.locator(".hero .menu span").count()>1 or await pg.locator(".hero").count()==0);x=await pg.evaluate("new Set([...document.querySelectorAll('.menu span')].map(e=>Math.round(e.getBoundingClientRect().top))).size");ok("menu line on one line",x<2,x);
-        for mi in range(await pg.locator(".more button").count()):
-            await pg.evaluate("scrollTo(0,0)");mb=pg.locator(".more button").nth(mi);mn=await mb.inner_text();my=await pg.evaluate("[document.querySelector('.hero h1').getBoundingClientRect().top+scrollY,document.querySelector('.hero svg,.hero h1').getBoundingClientRect().top+scrollY]");await mb.click();await pg.wait_for_timeout(80);mz=await pg.evaluate("[document.querySelector('.hero h1').getBoundingClientRect().top+scrollY,document.querySelector('.hero svg,.hero h1').getBoundingClientRect().top+scrollY,document.querySelectorAll('.more .card:not([hidden])').length,document.querySelector('.more .card:not([hidden])')?.getBoundingClientRect().height||0,document.documentElement.scrollWidth]");ok(mn+" opens alone, title and picture stay still",abs(mz[0]-my[0])<2 and abs(mz[1]-my[1])<2 and mz[2]==1 and mz[3]>20 and mz[4]==w,[my,mz])
-        if await pg.locator(".more button").count():
-            await pg.locator(".more button").last.click();ok("the card closes",not await pg.locator(".more .card:visible").count());await pg.evaluate("scrollTo(0,0)")
+        for mi,ms in [(k,s) for s in(".more button",".tap") for k in range(await pg.locator(s).count())]:
+            await pg.evaluate("scrollTo(0,0)");mb=pg.locator(ms).nth(mi);mn=(await mb.text_content()).strip();my=await pg.evaluate("[document.querySelector('.hero h1').getBoundingClientRect().top+scrollY,(document.querySelector('.hero svg')||document.querySelector('.hero h1')).getBoundingClientRect().top+scrollY]");await press(pg,mb,ms);await pg.wait_for_timeout(80);mz=await pg.evaluate("[...[document.querySelector('.hero h1').getBoundingClientRect().top+scrollY,(document.querySelector('.hero svg')||document.querySelector('.hero h1')).getBoundingClientRect().top+scrollY],document.querySelectorAll('"+(".more" if ms[1]=="m" else ".taste")+" .card:not([hidden])').length,document.documentElement.scrollWidth]");mc=await pg.evaluate("[...document.querySelectorAll('.hero .card:not([hidden])')].map(e=>e.getBoundingClientRect()).every(r=>r.height>20&&r.top>40&&r.top<innerHeight-60)");ok(mn+" opens one note, in view, nothing jumps",(abs(mz[0]-my[0])<2 or w<=760) and abs(mz[1]-my[1])<2 and mz[2]==1 and mz[3]==w and (mc or ms[1]=="m"),[my,mz,mc]);await pg.evaluate("scrollTo(0,0)");await press(pg,mb,ms);ok(mn+" closes",not await pg.locator(".hero .card:visible").count());await pg.evaluate("document.querySelectorAll('.hero>*').forEach(e=>e.style.alignSelf=e.style.marginTop='')")
+        if await pg.locator(".tap").count():
+            x=await pg.evaluate("[...document.querySelectorAll('.tap')].map(g=>[g.querySelector('text').textContent,g.querySelector('rect').getBoundingClientRect()]).filter(([t,r])=>r.height<40||r.width<40).map(([t])=>t)");ok("names big enough to tap",not x,x)
+            await pg.locator(".tap").first.focus();await pg.keyboard.press("Enter");ok("a name opens from the keyboard",await pg.locator(".taste .card:visible").count()==1);x=await pg.evaluate("(()=>{const s=new Set([...document.querySelectorAll('.tap,.also button')].map(e=>e.getAttribute('aria-controls')));return [...document.querySelectorAll('.taste .card')].filter(c=>!s.has(c.id)).map(c=>c.textContent.slice(0,30))})()");ok("every note can be reached",not x,x)
+            if await pg.locator(".also button").count():await pg.locator(".also button").last.click();await pg.wait_for_timeout(80);ok("also in it opens one note",await pg.locator(".taste .card:visible").count()==1)
+            await pg.evaluate("scrollTo(0,0)")
         ok("sideways scroll",await pg.evaluate("document.documentElement.scrollWidth")==w);await pg.screenshot(path=f"{OUT}{n}-{size}-top.png")
         await pg.evaluate("scrollTo(0,1500)");await pg.wait_for_timeout(120);r=await pg.evaluate("[scrollY,document.querySelector('header').getBoundingClientRect().top]");ok("the top bar stays when you scroll",r[0]>200 and abs(r[1])<1,r);await pg.screenshot(path=f"{OUT}{n}-{size}-down.png");await pg.evaluate("scrollTo(0,0)")
         if n=="index":await pg.evaluate("scrollTo(0,1500)");await pg.click("header .mk");await pg.wait_for_timeout(120);ok("his name goes back up",await pg.evaluate("scrollY")<5)
@@ -116,7 +134,7 @@ async def main():
         t=open(await (await d.value).path(),encoding="utf-8").read();ok("notes file","test note" in t and "test taste" in t,t)
         ok("script errors",not errs,errs);await cx.close()
     await b.close()
-srv=subprocess.Popen([sys.executable,"-m","http.server","8137","--bind","127.0.0.1","-d",SITE],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+srv=subprocess.Popen([sys.executable,"-m","http.server",str(PORT),"--bind","127.0.0.1","-d",SITE],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 try:
   import time;time.sleep(1);asyncio.run(main())
 finally:srv.terminate()

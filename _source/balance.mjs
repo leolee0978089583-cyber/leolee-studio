@@ -1,10 +1,11 @@
-// "Flavor balance", opens under the title: the main ingredients, and what each one does for the others (Leo's ask, 1 January 2027).
-// Three to six lines. The lead comes first and gets three or four sentences. Everything else gets two or three (Leo's call, 1 January 2027).
-// Why it exists (Leo, 1 January 2027): a habit of adding an ingredient only if it's needed. If you can't say what it does, take it off the plate. Simple, not showing off.
-// Say what it tastes like, what it does for the rest, and why it's there. From the notes: lead, structure, counterpoint and Why.
-// No amounts: they’re in the recipe, and these notes don’t follow the g / oz switch.
+// What each ingredient does in the dish. Tap its name in the sketch and its note opens (Leo's idea, 1 January 2027).
+// B: the main characters. Three to six per dish, the lead first. The lead gets three or four sentences, the others two to four.
+// SUPPORT: secondary things you can see in the sketch. One to three short sentences. Being there for the look is a fine reason (Leo's call).
+// AT: sketch name -> note, only where the two are worded differently. Every name in a sketch must lead to a note, or the build stops.
+// Notes with no name in the sketch, like a sauce, are listed under the open note as "Also in it".
+// Say what it tastes like, what it does for the rest, and why it's there. No amounts: they don't follow the g / oz switch.
 // Never invent how a cook turned out. If something didn't work, say that.
-// Basics with one or two ingredients (oils, pickles, stocks) don't need one.
+// Basics with one or two ingredients (oils, pickles, stocks) don't need notes.
 const B={
 'ny-strip':`NY strip|The main character. It’s roasted low and then seared hard, so the inside is even and the outside is dark and salty. This one was milder than I wanted and leaned on the sauce. Next time I’ll buy Prime or dry-aged.
 Red wine and demi-glace|Deep and savory, like more of the crust. The wine is cooked down hard, so it brings some sharpness too. Butter at the end rounds it off.
@@ -201,4 +202,58 @@ Vinegar|It goes in early and cooks down. It’s there to cut a rich steak. This 
 Demi-glace and butter|The demi-glace is savory and gives it body. The butter makes it smooth and shiny. Together they turn a sharp syrup into a sauce.
 Tarragon|Green, with a little anise. It lifts a sauce that’s otherwise all dark and deep. It’s strained out, so only the taste stays.`,
 };
-export const balance=Object.fromEntries(Object.entries(B).map(([k,v])=>[k,v.split('\n').map(l=>l.split('|'))]));
+const SUPPORT={
+'beurre-blanc':`Chanterelles|Earthy, and browned in butter. They didn’t really fit this plate, so the next cook leaves them out.
+Basil oil|Green and fresh, and it looks good against the pale sauce. Chive would suit the butter better.`,
+'pizzetta':`Arugula|Peppery and green, and it gives the plate some color. Only one of mine had it, so it isn’t in the recipe yet.`,
+'sicilian-coffee':`Ice|It cools the coffee at once, and some of it melts into the glass. That’s why the coffee is brewed so strong.`,
+'rice-pudding':`Dried apple|Chewy and sweet, and it tells you right away that this is an apple dessert. The recipe below uses warm apple instead.
+Walnuts|Toasted and a little bitter, for some crunch. In the recipe below, the milk crumb does that.`,
+'piped-butter-cookies':`Matcha|Grassy and a little bitter, against the sweet butter. It’s also what makes this a tree. The recipe below is the plain dough.
+Cocoa|Dark and a little bitter. It’s there to be the trunk.`,
+'salmon-ochazuke':`Nori|Crisp for a moment, then soft and savory in the tea. The dark strips also look good against the salmon.`,
+'bonito-crudo':`Grapefruit|Sour and a little bitter, next to a rich fish. It also brings a lot of the color.`,
+'miso-black-cod':`Scallion|Green, crisp and a little sharp, on top of a sweet glaze. The curls make a simple piece of fish look finished.`,
+'beef-tendon-oden':`Fried tofu|Soft and a little oily. It soaks up the broth, like the daikon does.`,
+'king-salmon-confit':`Shiso oil|Green and cool, a bit like mint. The drops freshen up the butter sauce, and they look good in it.`,
+'squash-pasta':`Linguine|Plain and chewy, so the squash can lead. It gives the sauce something to cling to.`,
+'maitake-akadashi':`Green onion|Green and a little sharp. It’s a small thing, mostly for freshness and color.`,
+'peppercorn-sauce':`Chives|Mild and green, on top of a heavy sauce. They’re optional, and partly there for the look.`,
+'red-wine-sauce':`Shallot|Sweet once it’s cooked soft. It’s the base under the wine, and it gets strained out at the end.`,
+};
+const AT={
+'ny-strip':{'pearl onion':'Chanterelles and pearl onions'},
+'beurre-blanc':{'pomegranate':'Shallot and pomegranate'},
+'sicilian-coffee':{'coffee and honey':'Coffee'},
+'matcha-latte':{'matcha and honey':'Matcha','cold milk':'Milk'},
+'rice-pudding':{'rice pudding':'Custard and rice'},
+'piped-butter-cookies':{'matcha cookie':'Matcha'},
+'salmon-ochazuke':{'tea and dashi':'Green tea'},
+'wagyu-two-ways':{'thyme':'Pepper and thyme','shallot':'Shallot in Cabernet vinegar'},
+'reverse-sear-ribeye':{'red wine and shallot':'Red wine'},
+'mulled-zinfandel':{'apple':'Fresh apple'},
+'apple-oatmeal-cookies':{'dried apple':'Apple'},
+'squash-salad':{'zucchini':'Gold bar squash'},
+'fried-chicken':{'chicken thigh':'Chicken'},
+'miso-black-cod':{'torched miso':'Torched edges'},
+'seafood-pasta':{'shrimp':'Mussels, shrimp and squid','squid':'Mussels, shrimp and squid'},
+'golden-soup':{'whole chicken':'Chicken','golden broth':'Chicken feet and trotter'},
+'creme-brulee':{'vanilla custard':'Custard'},
+'akadashi-bordelaise':{'miso and Merlot':'Saikyo miso'},
+'soy-pan-sauce':{'red wine and soy':'Red wine'},
+'koji-calamari':{'seared lemon':'Ponzu and seared lemon'},
+'beef-wellington':{'beef tenderloin':'Tenderloin','mushrooms':'Shiitake and maitake','puff pastry':'Buckwheat and pastry'},
+'brown-butter-banana-bread':{'banana bread':'Banana'},
+'octopus-terrine':{'rice paper':'Puffed rice paper','red pepper gel':'Roasted pepper gel'},
+'squash-pasta':{'pine nuts':'Toasted pine nuts'},
+'mushroom-risotto':{'cremini':'Mushrooms','cured egg yolk':'Cured yolk'},
+'coconut-curry-salmon':{'coconut curry':'Coconut milk'},
+'maitake-akadashi':{'red miso and Merlot':'Red miso'},
+'toasted-rice-pudding':{'rice pudding':'Rice and milk'},
+'peppercorn-sauce':{'black pepper':'Black and green pepper','green peppercorn':'Black and green pepper'},
+'red-wine-sauce':{'red wine and port':'Red wine'},
+};
+const read=O=>Object.fromEntries(Object.entries(O).map(([k,v])=>[k,v.split('\n').map(l=>l.split('|'))]));
+export const balance=read(B),support=read(SUPPORT);
+// The note a sketch name opens: the one listed in AT, or the one whose name has that word in it
+export const noteFor=(id,name,N)=>{const w=AT[id]?.[name],k=x=>x.toLowerCase();let i=N.findIndex(x=>x[0]===w);if(w)return i;i=N.findIndex(x=>k(x[0])===k(name));return i>-1?i:N.findIndex(x=>k(x[0]).includes(k(name)))};
