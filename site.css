@@ -154,3 +154,7 @@ dialog .run{padding:8px 8px 12px 16px}dialog .run b{font-size:32px}
 header .glass{display:flex;align-items:center;justify-content:center;min-width:32px}
 .finding .tiles,.finding #pc{display:none}.finding #shelf{margin-top:22px;min-height:0}.finding #recipes{padding-bottom:clamp(30px,4vw,52px)}.dish .why{color:var(--ink);font-weight:600}
 .finding #drafts{margin-top:clamp(16px,3vw,36px)}
+/* recipe top: a smaller title, the menu line under it, and bigger plate labels, so both sides weigh the same */
+.hero h1{font-size:clamp(54px,5.9vw,88px)}.menu{font-size:clamp(16.5px,1.9vw,24px);font-weight:650;line-height:1.35;margin-top:22px}.menu span{white-space:nowrap}.menu i{font-style:normal;margin-inline:.1em;color:var(--walnut)}.menu+.sub{margin-top:12px}
+.hero .sub{font-size:clamp(18px,1.65vw,21px)}.hero .facts{font-size:17px}.hero figcaption{font-size:17px;margin-top:8px}.hero text{font-size:88px}
+@media(max-width:760px){.hero h1{font-size:clamp(50px,15vw,88px)}.hero figcaption{font-size:16px}.menu{font-size:clamp(18px,4.9vw,24px);margin-top:16px}}
