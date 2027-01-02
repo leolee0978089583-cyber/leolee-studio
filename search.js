@@ -1,4 +1,4 @@
-/* Search on the homepage: title, collection, ingredients and style. Every word has to be in the recipe. A word nobody uses yet, like "mis", matches the start of one. */
+/* Search on the All recipes page: title, collection, ingredients and style. Every word has to be in the recipe. A word nobody uses yet, like "mis", matches the start of one. */
 {const box=document.getElementById("q"),idx=JSON.parse(document.getElementById("idx").textContent),$=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)];
 const low=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,""),split=s=>low(s).match(/[a-z0-9]+|\p{L}+/gu)||[];
 const skip=new Set("with and the a an in of for or recipe recipes dish dishes food style".split(" "));

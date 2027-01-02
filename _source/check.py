@@ -1,10 +1,10 @@
-"""Checks the site in Chrome. Usage: python3 _source/check.py SITE_FOLDER [page ...]   (no page = every recipe page, then index and tips)
+"""Checks the site in Chrome. Usage: python3 _source/check.py SITE_FOLDER [page ...]   (no page = every recipe page, then index, recipes and tips)
 Needs Python playwright and Chrome. Set CHROME if it isn't at /usr/bin/google-chrome. Screenshots go to /tmp/recipe-check."""
 import re,asyncio,glob,json,os,subprocess,sys
 from playwright.async_api import async_playwright
 SITE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else ".");OUT="/tmp/recipe-check/";os.makedirs(OUT,exist_ok=True)
 recipes=sorted(os.path.basename(f)[:-5] for f in glob.glob(SITE+"/*.html") if 'id="data"' in open(f,encoding="utf-8").read())
-pages=sys.argv[2:] or recipes+["index","tips"]
+pages=sys.argv[2:] or recipes+["index","recipes","tips"]
 # Amounts stuck to a word: "30gbutter", "with30 g", "30 gbutter". Words are checked against the ones the recipes use, so "1 garlic" is fine.
 UNITS="g|kg|oz|lb|ml|L|mm|cm|min|h|s"
 def words():
@@ -18,7 +18,7 @@ WORDS=words()
 def stuck(texts):
     bad=[]
     for s in texts:
-        s=s.replace("\u2060","").replace("\u00a0"," ")
+        s=re.sub(r"@\w+","",s.replace("\u2060","").replace("\u00a0"," "))
         bad+=[s[max(0,m.start()-12):m.end()+12] for m in re.finditer(r"\d[A-Za-zÀ-ÿ]|°[CF][A-Za-zÀ-ÿ]|(?<![A-Za-z])(?!v\d)[A-Za-zÀ-ÿ]+\d",s)]
         bad+=[m.group(0) for m in re.finditer(r"\d ("+UNITS+r")([a-zà-ÿ]{3,})",s) if m.group(2) in WORDS and m.group(1)+m.group(2) not in WORDS]
     return bad
@@ -37,9 +37,14 @@ async def links(pg):
     dead=[h for h in hrefs if not h.startswith(("http","#","mailto:")) and not os.path.exists(f"{SITE}/{h.split('#')[0].split('?')[0]}")]
     ok("dead links",not dead,dead[:4])
     gone=await pg.evaluate('()=>[...document.querySelectorAll("a[href^=\'#\']")].map(a=>a.getAttribute("href").slice(1)).filter(i=>!document.getElementById(i))');ok("links on the page",not gone,gone)
+CARDS="""async()=>{const b=[];for(const a of document.querySelectorAll(".dish")){const n=a.querySelector(".mk")?.textContent.trim(),s=a.querySelector(".small")?.textContent||"",i=a.querySelector("img");if(!n)b.push(a.getAttribute("href")+": no name");if(!/^[1-9]\\d* ingredients?, \\S/.test(s))b.push(n+": "+s);if(i){i.loading="eager";await i.decode().catch(()=>b.push(n+": no picture"))}}return b}"""
+async def front(pg):
+    await links(pg);bad=await pg.evaluate(CARDS);ok("cards",not bad,bad[:4]);n=await pg.locator(".dish").count();ok("one big dish and six small ones",n==7,n)
+    ok("nothing uncooked on the homepage",not await pg.locator("#plans,#drafts").count());ok("a way to all the recipes",await pg.locator('.more a[href="recipes.html"]').is_visible())
+    await pg.goto("http://127.0.0.1:8137/index.html?q=miso");await pg.wait_for_url("**/recipes.html?q=miso");ok("old search links still work",await pg.locator("#found").inner_text()!="")
 async def home(pg):
     await links(pg)
-    bad=await pg.evaluate("""async()=>{const b=[];for(const a of document.querySelectorAll(".dish")){const n=a.querySelector(".mk")?.textContent.trim(),s=a.querySelector(".small")?.textContent||"",i=a.querySelector("img");if(!n)b.push(a.getAttribute("href")+": no name");if(!/^[1-9]\\d* ingredients?, \\S/.test(s))b.push(n+": "+s);if(i){i.loading="eager";await i.decode().catch(()=>b.push(n+": no picture"))}}return b}""");ok("cards",not bad,bad[:4])
+    bad=await pg.evaluate(CARDS);ok("cards",not bad,bad[:4])
     got=await pg.evaluate('()=>[...document.querySelectorAll("#shelf a,#plans a")].map(a=>a.getAttribute("href").replace(".html",""))');ok("every recipe is listed once",sorted(got)==recipes,sorted(set(got)^set(recipes)))
     see=lambda q:pg.evaluate(f"[...document.querySelectorAll('{q}')].filter(a=>a.offsetParent).length")
     for b in await pg.locator(".tiles button").all():
@@ -77,7 +82,9 @@ async def main():
         print(n,size);cx=await b.new_context(viewport={"width":w,"height":h},accept_downloads=True);pg=await cx.new_page();errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
         await pg.goto(f"http://127.0.0.1:8137/{n}.html");await pg.wait_for_timeout(300);await pg.add_style_tag(content="html{scroll-behavior:auto!important}")
         bad=await pg.evaluate(LAB);ok("labels",not bad,bad);ok("sideways scroll",await pg.evaluate("document.documentElement.scrollWidth")==w);await pg.screenshot(path=f"{OUT}{n}-{size}-top.png")
-        if n in("index","tips"):await(home if n=="index" else tips)(pg);ok("amounts stuck to a word",not(x:=stuck(await pg.evaluate(TEXTS))),x[:4]);ok("script errors",not errs,errs);await cx.close();continue
+        await pg.evaluate("scrollTo(0,1500)");await pg.wait_for_timeout(120);r=await pg.evaluate("[scrollY,document.querySelector('header').getBoundingClientRect().top]");ok("the top bar stays when you scroll",r[0]>200 and abs(r[1])<1,r);await pg.screenshot(path=f"{OUT}{n}-{size}-down.png");await pg.evaluate("scrollTo(0,0)")
+        if n=="index":await pg.evaluate("scrollTo(0,1500)");await pg.click("header .mk");await pg.wait_for_timeout(120);ok("his name goes back up",await pg.evaluate("scrollY")<5)
+        if n in("index","recipes","tips"):await{"index":front,"recipes":home,"tips":tips}[n](pg);ok("amounts stuck to a word",not(x:=stuck(await pg.evaluate(TEXTS))),x[:4]);ok("script errors",not errs,errs);await cx.close();continue
         x=await pg.evaluate(BLANK);ok("blank ingredient",not x,x);x=stuck(await pg.evaluate(TEXTS));ok("amounts stuck to a word",not x,x[:4])
         for a in await pg.locator('header nav a[href^="#"]').all():
           if await a.is_visible():

@@ -1,4 +1,4 @@
-// What the search box on the homepage knows, besides the title, the collection and the ingredient names.
+// What the search box on the All recipes page knows, besides the title, the collection and the ingredient names.
 // tags: the style, the main thing and the way it's cooked. Every dish needs a line, or the build stops.
 // Never tag a diet or an allergen ("vegetarian", "nut free"). People could rely on it, and the search can't promise that.
 export const tags={

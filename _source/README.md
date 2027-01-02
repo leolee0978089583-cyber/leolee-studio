@@ -22,7 +22,7 @@ Run it from the main folder. Needs Node 18 or newer, nothing else.
 
 ## One format for every recipe
 
-Cooked dishes and drafts use the same format and the same page. A draft only differs in the "Not cooked yet" tag, the date, and "What to watch in v1" at the bottom.
+Cooked dishes and drafts use the same format and the same page. A draft only differs in the "Not cooked yet" tag, the date, and "What to watch" at the bottom, where a cooked dish has "Next cook".
 
 - **Steps** are `["Short title","one bullet","another bullet"]`. Always bullets, never a paragraph. One action per bullet.
 - `{12}` rescales with servings, in the method too. `*text*` is bold. `[600|10 min]` is a timer in seconds.
@@ -32,11 +32,16 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 - `N` holds the Purpose and Tips lines by step number: `N:{1:['purpose','tip'],4:['purpose only'],9:[null,'tip only']}`. One short sentence each. No real reason or risk, no line.
 - Two steps in one recipe can't share a title, because notes are saved under it.
 - `al` is the "Contains" line at the bottom of the page. Every dish needs one, and the build stops without it. Safety warnings stay in `warn`, at the top.
-- `story` is the reasons, `next` is what to change or watch for.
+- `story` is the reasons, `next` is what to change or watch for. Ideas for the next cook never get a number. The number is given once the dish is cooked.
+- `changed:1` shows "v1, changed since I cooked it", for a page that holds a recipe he hasn't cooked that way. `how:'...'` puts other words there.
 
-**Add a draft:** copy one in `drafts/drafts.mjs`, set `draft:'31 December 2026'`, and rebuild. A picture is optional: put `dish-id.webp` in the main folder and the page shows it. When every draft has a picture, the homepage list turns into picture cards.
+**Add a draft:** copy one in `drafts/drafts.mjs`, set `draft:'31 December 2026'`, and rebuild. A picture is optional: put `dish-id.webp` in the main folder and the page shows it. 
 
-**Collections:** the list `C` in `build.mjs` holds each collection's cooked dishes and its drafts. Every dish has to be in one, or the build stops. The tiles on the homepage filter both lists. A collection with no cooked dish yet still gets a tile, which counts its drafts, as long as the picture named for it exists. From eight collections on, the tiles sit in two rows on a computer.
+**Collections:** the list `C` in `build.mjs` holds each collection's cooked dishes and its drafts. Every dish has to be in one, or the build stops. The tiles on the All recipes page filter both lists. A collection with no cooked dish yet still gets a tile, which counts its drafts, as long as the picture named for it exists. From eight collections on, the tiles sit in two rows on a computer.
+
+**Homepage:** the list `FRONT` in `build.mjs` holds its seven dishes, the big one first. Cooked dishes only. Everything else, with the search, the collections and "Not cooked yet", is on `recipes.html`. Old links such as `index.html#drafts` still get there.
+
+**Visitor counter:** paste the counter's one line of code into `COUNTER` in `build.mjs`. It goes on every page, and the footer then says that the site counts visits.
 
 **Search:** titles, collections and ingredient names are searched by themselves. Every new dish also needs one line of style words in `search.mjs` (Japanese, soup, sous vide), or the build stops. Never add a diet or an allergen there, because people could rely on it.
 
@@ -48,7 +53,7 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 
 **Sauces and stocks** have their own collection. Drafts are at the end of `drafts/drafts.mjs`. Cooked ones go to `recipes/recipes.mjs`. Dishes link to them too, like garnishes. A link inside an ingredient name works in every list.
 
-**Someone else’s recipe:** write it in our own words, and link the original page and video under "Where it came from".
+**Someone else’s recipe:** write it in our own words, and link the original page and video under "Where it came from". Naming someone isn't enough, the name is the link.
 
 **Search engines:** the build writes `sitemap.xml` and `robots.txt`, and puts a labeled copy of the recipe in every cooked page. Nothing to do by hand.
 
@@ -56,10 +61,10 @@ Cooked dishes and drafts use the same format and the same page. A draft only dif
 
 **Plate labels** sit on the paper, never on the plate. `vb:[x,y,width,height]` adds paper around the picture, for example `vb:[-140,-40,1800,1260]`. Each label in `L` is `['word',x,y,tilt, arrow start x,y, arrow tip x,y]`. Add `'end'` when x is the right edge of the word, then `[x,y]` to bend the arrow yourself. Copy the NY strip.
 
-**Check the pages:** `python3 _source/check.py .` or, for one page, `python3 _source/check.py . ny-strip`. With no page named, it also checks the homepage (`index`) and the tips page (`tips`). It opens them at four sizes and tests labels, links, notes, timers, the units switch, the notes file, blank ingredient names, and amounts stuck to the next word. Needs Python with playwright, and Chrome.
+**Check the pages:** `python3 _source/check.py .` or, for one page, `python3 _source/check.py . ny-strip`. With no page named, it also checks the homepage (`index`), all recipes (`recipes`) and the tips page (`tips`). It opens them at four sizes and tests labels, links, notes, timers, the units switch, the notes file, blank ingredient names, and amounts stuck to the next word. Needs Python with playwright, and Chrome.
 
 **Before pushing:** `git pull` first, look at the preview on a phone and a computer, and get Leo's yes. Pushing to `main` puts it live in about a minute. Never delete `CNAME`; it connects the domain. Everything in this folder is public, so no photos, addresses or private notes.
 
-**Notes file:** readers write notes on each step and at the end, then send or download a .md file. It holds the dish, version, date, servings, units and every note. That file is how a cook gets into the dish sheet.
+**Notes file:** readers write notes on each step and at the end, then send or download a .md file. It holds the dish, the version of the page, whether the Next cook changes were made, the date, servings, units and every note. That file is how a cook gets into the dish sheet.
 
-In `painter/`, `scenes9.py`, `scenes8.py`, `scenes7.py`, `scenes6.py`, `scenes5.py`, `scenes4.py` and `scenes3.py` draw plates with no photo, and `photos2.py` traces the soup and the matcha from photos. The other scripts are the shared pastel tools. They need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.
+In `painter/`, `scenes9.py`, `scenes8.py`, `scenes7.py`, `scenes6.py`, `scenes5.py`, `scenes4.py` and `scenes3.py` draw plates with no photo, `photos2.py` traces the soup and the matcha from photos, and `photos3.py` the matcha tree cookie. The other scripts are the shared pastel tools. They need Python with opencv, numpy, scipy and pillow. Set the photo and output folders at the top of `painter/sk.py`. The photos aren't in this repository.

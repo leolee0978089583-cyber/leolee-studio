@@ -21,7 +21,9 @@ const list=s=>`<ul>${s.slice(1).map(b=>`<li>${fill(b)}</li>`).join("")}</ul>`;
 const KEY="notes:"+slug;
 let notes={s:{},t:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)notes={...o,s:o.s||{},t:o.t||{}}}catch{}
-const save=()=>{notes.d??=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(notes))}catch{}};
+const save=()=>{const now=new Date().toISOString();notes.d??=now;notes.e=now;try{localStorage.setItem(KEY,JSON.stringify(notes))}catch{}};
+/* d is the first note, e is the last one */
+const nice=x=>new Date(x||Date.now()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),last=()=>notes.e||notes.d,draft=document.body.classList.contains("draft");
 const has=()=>[...Object.values(notes.s),...Object.values(notes.t)].some(v=>v.trim());
 const F=[["taste","How it tasted","Too little, just right or too much: salt, acid, fat, sweet, bitter, savory, texture, fresh finish"],["wrong","What went wrong","Or any step that wasn’t clear"],["next","What to change next time",""]];
 
@@ -37,21 +39,21 @@ for(const o of[open,wrote])for(const k in o)delete o[k];all(".pt").forEach(e=>e.
 if(keep&&top>0&&!$("dlg").open)scrollBy({top:box(keep).top-y,behavior:"instant"})};
 
 /* tasting notes and export */
-const tasting=()=>`<h2>Tasting notes</h2><p class="small">Write while you eat. Notes stay in this browser until you send them.</p>${F.map(([i,l,h])=>`<label>${l}<textarea data-f="${i}" rows="3" placeholder="${h}">${esc(notes.t[i]||"")}</textarea></label>`).join("")}<div class="out"><button class="go" data-x="send">${navigator.share?"Send notes":"Email notes"}</button><button data-x="file">Download .md</button><button data-x="copy">Copy</button><button data-x="clear">Clear</button></div><p class="small say" role="status"></p>`;
-const markdown=()=>{const day=new Date(notes.d||Date.now()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),known=flat.map(s=>s[0]);
+const tasting=()=>`<h2>Tasting notes</h2><p class="small">Write while you eat. Notes stay in this browser until you send them.</p>${draft?"":`<label class="ck"><input type="checkbox" data-n${notes.n?" checked":""}>I made the changes under Next cook</label>`}${F.map(([i,l,h])=>`<label>${l}<textarea data-f="${i}" rows="3" placeholder="${h}">${esc(notes.t[i]||"")}</textarea></label>`).join("")}<div class="out"><button class="go" data-x="send">${navigator.share?"Send notes":"Email notes"}</button><button data-x="file">Download .md</button><button data-x="copy">Copy</button><button data-x="clear">Clear</button></div><p class="small say" role="status"></p><p class="small">Want to tell me how it went? Tap Copy, then message <a href="https://www.instagram.com/ymlee616/">@ymlee616</a> on Instagram.</p>`;
+const markdown=()=>{const a=nice(notes.d),z=nice(last()),day=a==z?z:`first note ${a}, last note ${z}`,known=flat.map(s=>s[0]);
 const steps=flat.map((s,i)=>notes.s[s[0]]?.trim()?`### ${i+1}. ${s[0]}\n\n${notes.s[s[0]].trim()}\n`:"").filter(Boolean),old=Object.keys(notes.s).filter(k=>!known.includes(k)&&notes.s[k].trim()).map(k=>`### ${k}\n\n${notes.s[k].trim()}\n`);
 const taste=F.filter(([i])=>notes.t[i]?.trim()).map(([i,l])=>`### ${l}\n\n${notes.t[i].trim()}\n`);
-return [`# ${dish}: cooking notes\n`,`- Date: ${day}\n- ${R.unit?`Makes: ${n} ${U()}`:`Servings: ${n}`}\n- Recipe: ${ver?ver+", ":document.body.classList.contains("draft")?"first cook of a draft, ":""}${url}\n- Units on the page: ${imp?"oz and °F":"g and °C"}\n`,...(steps.length+old.length?["## Steps\n",...steps,...old]:[]),...(taste.length?["## Tasting\n",...taste]:[])].join("\n")};
-const fileName=()=>{const d=new Date(notes.d||Date.now()),p=x=>String(x).padStart(2,0);return `${slug}-notes-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.md`};
+return [`# ${dish}: cooking notes\n`,`- Date: ${day}\n- ${R.unit?`Makes: ${n} ${U()}`:`Servings: ${n}`}\n- Recipe: ${ver?`the ${ver} page, ${notes.n?"with the Next cook changes":"Next cook changes not ticked"}, `:draft?"a draft, not cooked before, ":""}${url}\n- Units on the page: ${imp?"oz and °F":"g and °C"}\n`,...(steps.length+old.length?["## Steps\n",...steps,...old]:[]),...(taste.length?["## Tasting\n",...taste]:[])].join("\n")};
+const fileName=()=>{const d=new Date(last()||Date.now()),p=x=>String(x).padStart(2,0);return `${slug}-notes-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.md`};
 const download=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([markdown()],{type:"text/markdown"}));a.download=fileName();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 const email=()=>{const m=(b)=>`mailto:?subject=${encodeURIComponent("Cooking notes: "+dish)}&body=${encodeURIComponent(b)}`;let u=m(markdown()),long=u.length>1900;if(long){download();u=m(`My notes on ${dish} are in the attached file, ${fileName()}.\n\nRecipe: ${url}`)}location.href=u;return long?`Too long for an email link, so I saved ${fileName()}. Attach it to the email.`:"If no email opened, use Download or Copy."};
 const act={async send(){const file=new File([markdown()],fileName(),{type:"text/markdown"}),title="Cooking notes: "+dish;
 if(navigator.share)try{await navigator.share(navigator.canShare?.({files:[file]})?{files:[file],title}:{title,text:markdown()});return "Sent to the app you picked."}catch(e){if(e.name=="AbortError")return ""}return email()},
 file(){download();return `Saved as ${fileName()}.`},async copy(){try{await navigator.clipboard.writeText(markdown());return "Copied."}catch{return "Copying is blocked here. Use Download."}}};
 let sure=0;
-const wipe=b=>{if(!sure){sure=1;b.textContent="Tap again to clear";setTimeout(()=>{sure=0;b.textContent="Clear"},4e3);return ""}sure=0;notes={s:{},t:{}};try{localStorage.removeItem(KEY)}catch{}all("[data-f],[data-note]").forEach(e=>e.value="");all('[data-o="note"]').forEach(e=>e.textContent="Add a note");b.textContent="Clear";return "Cleared."};
+const wipe=b=>{if(!sure){sure=1;b.textContent="Tap again to clear";setTimeout(()=>{sure=0;b.textContent="Clear"},4e3);return ""}sure=0;notes={s:{},t:{}};try{localStorage.removeItem(KEY)}catch{}all("[data-f],[data-note]").forEach(e=>e.value="");all("[data-n]").forEach(e=>e.checked=false);$("old")?.remove();all('[data-o="note"]').forEach(e=>e.textContent="Add a note");b.textContent="Clear";return "Cleared."};
 
-document.addEventListener("input",e=>{const {note,f:field}=e.target.dataset;if(note==null&&!field)return;const v=e.target.value;
+document.addEventListener("input",e=>{if("n" in e.target.dataset){notes.n=e.target.checked;all("[data-n]").forEach(o=>o.checked=notes.n);return save()}const {note,f:field}=e.target.dataset;if(note==null&&!field)return;const v=e.target.value;
 if(field)notes.t[field]=v;else{notes.s[flat[note][0]]=v;all(`.pt[data-p="${note}"] [data-o="note"]`).forEach(b=>b.textContent=noteName(note))}
 all(field?`[data-f="${field}"]`:`[data-note="${note}"]`).forEach(o=>{if(o!==e.target)o.value=v});save()});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-o],[data-x],.all");if(!b)return;
@@ -67,6 +69,8 @@ const row=document.createElement("div"),hint=$("method").querySelector(".small")
 row.className="mrow";hint.replaceWith(row);row.append(hint);row.insertAdjacentHTML("beforeend",allBtn);
 $("steps").insertAdjacentHTML("afterend",`<div class="taste" id="tasting">${tasting()}</div>`);
 $("close").insertAdjacentHTML("beforebegin",allBtn);
+/* notes left over from another day would end up in this cook's file */
+if(has()&&nice(last())!=nice())row.insertAdjacentHTML("beforebegin",`<p class="small" id="old">Your notes from ${nice(last())} are still here. Cooking it again? Send them, then tap Clear at the bottom.</p>`);
 /* text that doesn't come from the page data, such as the safety line and the notes, converts too */
 const still=all(".warn,.facts,.sub,.story,#next-v dl,#next-v .lead,#ingredients>.small").map(e=>[e,e.innerHTML.replace(/&nbsp;/g,"\u00a0")]),pick=all("[data-u]");
 pick.forEach(b=>b.onclick=()=>{imp=b.dataset.u=="oz";try{localStorage.setItem("units",b.dataset.u)}catch{}draw()});
@@ -74,7 +78,6 @@ const draw=()=>{still.forEach(([e,h])=>e.innerHTML=units(h));pick.forEach(b=>b.s
 all("[data-t]").forEach(e=>e.innerHTML=fill(e.dataset.t));
 $("steps").innerHTML=R.S.map(g=>`${g[0]?`<h3>${g[0]}</h3>`:""}<ol>${g.slice(1).map(s=>`<li data-k="${k}"><span class="no">${k+1}</span><div><h4>${units(s[0])}</h4>${extras(k++)}${list(s)}</div></li>`).join("")}</ol>`).join("");tick()};
 $("less").onclick=()=>{if(n>1){n--;draw()}};$("more").onclick=()=>{if(n<12){n++;draw()}};
-const bar=document.querySelector("header"),edge=()=>bar.classList.toggle("on",scrollY>4);addEventListener("scroll",edge,{passive:true});edge();
 
 /* cook mode: every step, then the tasting notes */
 const show=()=>{const s=flat[at],o=$("one");$("pos").textContent=s?`Step ${at+1} of ${flat.length}, for ${n}${R.unit?" "+U():""}`:"Last thing";o.dataset.k=at;o.classList.toggle("taste",!s);o.innerHTML=s?`<h2>${units(s[0])}</h2>${extras(at)}${list(s)}`:tasting();o.scrollTop=0;$("prev").disabled=!at;$("next").textContent=!s?"Done":at==flat.length-1?"Taste it":"Next step";sync();tick()};

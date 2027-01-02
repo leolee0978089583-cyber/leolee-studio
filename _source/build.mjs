@@ -13,7 +13,7 @@ fs.mkdirSync(out,{recursive:true});
 const D=[...recipes,...frozen],DRAFTS=[...drafts,...frozenDrafts.map(d=>({...d,kind:'Frozen'}))].sort((a,b)=>new Date(b.draft)-new Date(a.draft)||a.title.localeCompare(b.title));
 
 // A collection with nothing cooked yet still gets a tile. It counts its drafts instead. From eight collections on, the tiles go in two rows.
-// The collections on the homepage: name, the dish whose picture stands for it, the cooked dishes in it, and the drafts in it.
+// The collections on the All recipes page: name, the dish whose picture stands for it, the cooked dishes in it, and the drafts in it.
 const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus'],['goat-cheese-danbing','octopus-terrine']],
 ['Soups','golden-soup',['golden-soup','akadashi-bordelaise'],['maitake-akadashi','sake-clam-soup']],
 ['Beef','ny-strip',['ny-strip','beurre-blanc','tartare','donburi'],['reverse-sear-ribeye','beef-wellington','wagyu-two-ways','beef-tendon-oden']],
@@ -21,11 +21,15 @@ const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus'],['goat-c
 ['Chicken','fried-chicken',['fried-chicken'],[]],
 ['Pasta and rice','seafood-pasta',['seafood-pasta'],['squash-pasta','mushroom-risotto']],
 ['Drinks','matcha-latte',['matcha-latte','sicilian-coffee'],['mulled-zinfandel']],
-['Sweets','creme-brulee',['creme-brulee','rice-pudding'],['toasted-rice-pudding','brown-butter-banana-bread','piped-butter-cookies','apple-oatmeal-cookies']],
+['Sweets','creme-brulee',['creme-brulee','rice-pudding','piped-butter-cookies'],['toasted-rice-pudding','brown-butter-banana-bread','apple-oatmeal-cookies']],
 ['Garnishes','basil-oil',['basil-oil','garlic-chips','raspberry-gel','pickled-shallot'],['ginger-scallion-dip','pickled-lemon','pickled-kumquat','tomato-oil']],
 ['Sauces and stocks','veal-stock',[],['veal-stock','roast-chicken-stock','blended-consomme','ice-filtered-consomme','peppercorn-sauce','red-wine-sauce']]];
 if(frozen.length||frozenDrafts.length)C.push(['Frozen',(frozen[0]||frozenDrafts[0]).id,frozen.map(d=>d.id),frozenDrafts.map(d=>d.id)]);
 const ALL='donburi'; // the picture on the "All recipes" tile
+const FRONT=['ny-strip','bonito-crudo','seafood-pasta','tartare','pizzetta','matcha-latte','piped-butter-cookies']; // the homepage: the first one is the big one
+const IG='<a href="https://www.instagram.com/ymlee616/">@ymlee616</a>';
+// A visitor counter. Paste the one line of code from the counter's own site between the quotes, and every page gets it, with the privacy line in the footer.
+const COUNTER='';
 
 const webp=f=>{const b=fs.readFileSync(f),t=b.toString('latin1',12,16);
  if(t==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];
@@ -40,6 +44,7 @@ for(const d of DRAFTS)if(isNaN(new Date(d.draft)))throw Error('No draft date: '+
 for(const d of [...D,...DRAFTS]){const t=d.S.flatMap(g=>g.slice(1)).map(x=>x[0]);if(new Set(t).size<t.length)throw Error('Two steps share a title: '+d.id);for(const k in d.N||{})if(!t[k-1])throw Error(`No step ${k} in ${d.id}`)}
 for(const c of C){for(const i of c[2])if(!ids.includes(i))throw Error('Unknown dish in '+c[0]+': '+i);for(const i of c[3])if(!DRAFTS.some(d=>d.id===i))throw Error('Unknown draft in '+c[0]+': '+i)}
 for(const d of [...D,...DRAFTS])if(!C.some(c=>c[2].includes(d.id)||c[3].includes(d.id)))throw Error('In no collection: '+d.id);
+for(const i of FRONT)if(!ids.includes(i))throw Error('Not a cooked dish, so not for the homepage: '+i);
 for(const d of [...D,...DRAFTS])if(!d.al)throw Error('No allergen line: '+d.id);
 
 const by=Object.fromEntries(D.map(d=>[d.id,d]));
@@ -57,7 +62,8 @@ const head=(title,desc,page,og,data)=>`<!DOCTYPE html>
 ${preview?'':`<meta name="description" content="${att(desc)}"><link rel="canonical" href="${SITE+page}"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:title" content="${title}"><meta property="og:description" content="${att(desc)}">${og?`<meta property="og:image" content="${SITE}og-${og}.jpg">`:''}<meta property="og:url" content="${SITE+page}"><meta property="og:type" content="website"><meta name="twitter:card" content="${og?'summary_large_image':'summary'}">
 ${data?`<script type="application/ld+json">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>
 `:''}`}<link rel="stylesheet" href="${ver('site.css')}"></head>`;
-const foot=`<footer><div class="w"><a class="mk" href="index.html">Leo Lee</a><span>g and °C, or switch to oz and °F. leolee.studio</span></div></footer>`;
+const foot=`<footer><div class="w"><a class="mk" href="index.html">Leo Lee</a><span>Instagram ${IG}</span><span>g and °C, or switch to oz and °F.${COUNTER?' This site counts visits. No cookies, and nothing about who you are.':''}</span></div></footer>
+<script>{const b=document.querySelector('header'),f=()=>b.classList.toggle('on',scrollY>4);addEventListener('scroll',f,{passive:true});f()}</script>${COUNTER}`;
 const write=(f,t)=>fs.writeFileSync(path.join(out,f),t);
 
 // What search engines read: the recipe again, with every part labeled. Cooked dishes only, because a draft isn't tested.
@@ -66,13 +72,13 @@ const mins=t=>{const a=[...t.matchAll(/([\d.]+)(?:–[\d.]+)? (h|min)\b/g)].redu
 const ld=d=>{const c=C.find(c=>c[2].includes(d.id)),m=mins(d.time);return{'@context':'https://schema.org','@type':'Recipe',name:d.title,description:plain(d.sub),image:[`${SITE}og-${d.id}.jpg`],author:{'@type':'Person',name:'Leo Lee'},recipeCategory:c[0],recipeYield:`${d.base} ${d.unit?d.unit[d.base>1?1:0]:d.base>1?'servings':'serving'}`,...(m?{totalTime:`PT${m>=60?Math.floor(m/60)+'H':''}${m%60?Math.round(m%60)+'M':''}`}:{}),recipeIngredient:d.I.flatMap(g=>g.slice(1)).map(([a,b])=>plain(/^\{?[\d.]/.test(b)?`${b} ${a}`:`${a}, ${b}`)),recipeInstructions:d.S.flatMap(g=>g.slice(1)).map(s=>({'@type':'HowToStep',name:plain(s[0]),text:s.slice(1).map(plain).join(' ')}))}};
 
 // ---------- recipe pages: one layout for cooked dishes and drafts ----------
-for(const d of [...D,...DRAFTS]){const nv=d.draft?'v1':'v'+(+d.ver[1]+1),og=!d.draft||fs.existsSync(path.join(root,`og-${d.id}.jpg`))?d.id:'';
+for(const d of [...D,...DRAFTS]){const nv=d.draft?'What to watch':'Next cook',og=!d.draft||fs.existsSync(path.join(root,`og-${d.id}.jpg`))?d.id:'';
 write(d.id+'.html',head(d.title+(d.draft?' (not cooked yet)':'')+', Leo Lee',plain(d.sub),d.id+'.html',og,d.draft?null:ld(d))+`
 <body class="rec${d.draft?' draft':''}">
-<header class="w"><a class="mk" href="index.html">Leo Lee</a><nav><a href="index.html#${d.draft?'drafts">All drafts':'recipes">All recipes'}</a><a href="#ingredients">Ingredients</a><a href="#method">Method</a><a href="#next-v">${nv} notes</a></nav></header>
+<header class="w"><a class="mk" href="index.html">Leo Lee</a><nav><a href="recipes.html${d.draft?'#drafts':''}">All recipes</a><a href="#ingredients">Ingredients</a><a href="#method">Method</a><a href="#next-v">${nv}</a></nav></header>
 <main>
 <section class="hero w${d.img?'':' plain'}"><div>${d.draft?'<p class="tag">Not cooked yet</p>':''}<h1 class="mk">${nt(d.title)}</h1><p class="sub">${d.sub}</p>
-<p class="facts">${d.draft?`<span><b>Last changed</b> ${nb(d.draft)}</span>`:`<span><b>Times cooked</b> ${d.times}</span><span><b>${d.ver}</b>${d.cooked?', '+d.cooked:', as cooked'}</span>`}${d.facts.map(([a,b])=>`<span><b>${a}</b> ${nb(b)}</span>`).join('')}</p>
+<p class="facts">${d.draft?`<span><b>Last changed</b> ${nb(d.draft)}</span>`:`<span><b>Times cooked</b> ${d.times}</span><span><b>${d.ver}</b>${d.how?', '+d.how:d.changed?', changed since I cooked it':d.cooked?', '+d.cooked:', as cooked'}</span>`}${d.facts.map(([a,b])=>`<span><b>${a}</b> ${nb(b)}</span>`).join('')}</p>
 <button class="go" id="start">Start cooking</button></div>${d.img?`
 <figure><svg class="art" viewBox="${(d.vb||[0,0,d.iw,d.ih]).join(' ')}" role="img" aria-label="Pastel sketch: ${d.alt}"><image href="${d.img}" width="${d.iw}" height="${d.ih}"/>${d.raw||(d.L||[]).map(lab).join('')}</svg>${d.draft?`<figcaption class="small">${d.cap||'Drawn from the recipe. I haven’t made it yet.'}</figcaption>`:d.yours?(d.cap?`<figcaption class="small">${d.cap}</figcaption>`:''):`<figcaption class="small">Drawn from the recipe. No photo of this one yet.</figcaption>`}</figure>`:''}</section>
 <div class="w cook">${d.warn?`<p class="warn">${nb(d.warn)}</p>`:''}
@@ -80,7 +86,7 @@ write(d.id+'.html',head(d.title+(d.draft?' (not cooked yet)':'')+', Leo Lee',pla
 <p class="small"${d.fixed?' style="margin-top:10px"':''}>${d.draft?'A plan, not a tested recipe. ':''}${d.fixed?'':`Every amount rescales, in the method too. Times are for ${['','one','two','three','four','five','six'][d.base]}${d.unit?' '+d.unit[d.base>1?1:0]:''}.`}${d.note?(d.fixed?'':' ')+nb(d.note):''}</p><div id="ing"></div></section>
 <section id="method"><h2>Method</h2><p class="small" style="margin-top:10px">Tap a time to start a timer.</p><div id="steps"></div></section></div>
 <section class="w"><div class="story">${d.story.map(([a,b])=>`<div><h2>${a}</h2><p>${nb(b)}</p></div>`).join('')}</div><p class="al"><b>Contains</b> ${d.al}</p></section>
-<section id="next-v"><div class="w"><div><h2>${d.draft?'What to watch in v1':`Comments for ${nv}`}</h2><p class="lead">${d.lead||'Nothing here has been cooked yet. These are the first things I’d check.'}</p>${d.photo?`<figure><img src="strip.jpg" width="1512" height="1400" alt="Photo of v1 on the plate"><figcaption>v1 on the plate</figcaption></figure>`:''}</div>
+<section id="next-v"><div class="w"><div><h2>${nv}</h2><p class="lead">${d.lead||'Nothing here has been cooked yet. These are the first things I’d check.'}</p>${d.photo?`<figure><img src="strip.jpg" width="1512" height="1400" alt="Photo of v1 on the plate"><figcaption>v1 on the plate</figcaption></figure>`:''}</div>
 <dl>${d.next.map(([a,b])=>`<div><dt>${a}</dt><dd>${nb(b)}</dd></div>`).join('')}</dl></div></section>
 </main>${foot}
 <div id="tray"></div><p id="say" aria-live="assertive" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
@@ -96,22 +102,34 @@ const IDX=Object.fromEntries([...D,...DRAFTS].map(d=>{const c=C.find(c=>c[2].inc
 for(const w of tries){const l=w.toLowerCase().replace(' or','').split(' ');if(!Object.values(IDX).some(r=>l.every(x=>JSON.stringify(r).toLowerCase().includes(x))))throw Error('This search shortcut finds nothing: '+w)}
 // The tiles at the top filter both lists. The chips under "Not cooked yet" only filter that one.
 const W=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'],num=n=>{const s=W[n]||String(n);return s[0].toUpperCase()+s.slice(1)};
-const card=(id,big)=>{const d=by[id]||DRAFTS.find(x=>x.id===id);return `<a class="dish${big?' big':''}" href="${id}.html"><img class="art" src="${d.img}" width="${d.iw}" height="${d.ih}" alt="Pastel sketch: ${d.alt}"><span class="mk">${nt(d.title)}</span><span class="small">${d.count} ingredients, ${nb(d.time)}</span></a>`};
+const card=(id,big)=>{const d=by[id]||DRAFTS.find(x=>x.id===id);return `<a class="dish${big?' big':''}" href="${id}.html"><img class="art" src="${d.img}" width="${d.iw}" height="${d.ih}"${big?'':' loading="lazy"'} alt="Pastel sketch: ${d.alt}"><span class="mk">${nt(d.title)}</span><span class="small">${d.count} ingredients, ${nb(d.time)}</span></a>`};
+const GLASS='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
 write('index.html',head('Leo Lee, recipes',num(D.length)+' dishes I’ve cooked at home, weighed to the gram, with notes on what I’d change next time.','','ny-strip')+`
-<body>
-<header class="w"><a class="mk" href="#top" id="top">Leo Lee</a><nav><a href="#recipes">Recipes</a>${DRAFTS.length?'<a href="#drafts">Not cooked yet</a>':''}<a href="tips.html">Tips</a><a href="#about">About</a><a href="#find" id="go-search" aria-label="Search"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a></nav></header>
+<body id="top">
+<header class="w"><a class="mk" href="#top">Leo Lee</a><nav><a href="recipes.html">All recipes</a><a href="tips.html">Tips</a><a href="#about">About</a><a href="recipes.html#find" class="glass" aria-label="Search">${GLASS}</a></nav></header>
 <main class="w">
 <h1 style="position:absolute;clip-path:inset(50%)">Leo Lee’s recipes</h1>
-<section class="top" aria-label="Recent dishes">${card('ny-strip',1)}<div class="four">${['bonito-crudo','seafood-pasta','tartare','octopus'].map(x=>card(x)).join('')}</div></section>
+<section class="top" aria-label="A few dishes">${card(FRONT[0],1)}<div class="six">${FRONT.slice(1).map(x=>card(x)).join('')}</div></section>
+<p class="more"><a class="go" href="recipes.html">All ${D.length} recipes</a></p>
+<section class="about" id="about"><h2>About</h2><div><p>I’m Leo. I cook at home, and I weigh everything, down to the salt.</p><p>Everything on this page is something I’ve cooked. What went wrong is written at the bottom of each recipe, along with what I’d change next time.</p><p>I’m ${IG} on Instagram. If you cook something from here, tell me how it went.</p></div></section>
+</main>${foot}
+<script>{const h=location.hash,q=location.search;if(/[?&]q=/.test(q)||/^#(recipes|drafts|find)$/.test(h))location.replace('recipes.html'+q+h)}</script>
+</body></html>`);
+// ---------- all recipes: search, collections, and the ones not cooked yet ----------
+write('recipes.html',head('All recipes, Leo Lee',`Search ${D.length} dishes I’ve cooked at home by ingredient or style.`,'recipes.html','donburi')+`
+<body>
+<header class="w"><a class="mk" href="index.html">Leo Lee</a><nav><a href="recipes.html" aria-current="page">All recipes</a><a href="tips.html">Tips</a><a href="index.html#about">About</a><a href="#find" id="go-search" class="glass" aria-label="Search">${GLASS}</a></nav></header>
+<main class="w">
+<h1 style="position:absolute;clip-path:inset(50%)">All recipes</h1>
 <section id="find"><form role="search"><label for="q">Search by ingredient or style</label><div class="sb"><input id="q" type="search" placeholder="squid, miso, Italian" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button type="button" id="clear" hidden>Clear</button></div></form>
 <div class="chips" id="tries" role="group" aria-label="Try a style">${tries.map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('')}</div><p id="found" role="status"></p></section>
 <section id="recipes"><h2 id="h-rec">Collections</h2>
-<div class="tiles${C.length>7?' two':''}" style="--n:${C.length>7?Math.ceil((C.length+1)/2):C.length+1}"><button aria-pressed="true" data-c="all"><img class="art" src="${ALL}.webp" alt=""><span><b>All recipes</b>${D.length} recipes</span></button>${C.map(([n,i,l],k)=>`<button aria-pressed="false" data-c="${k}">${fs.existsSync(path.join(root,i+'.webp'))?`<img class="art" src="${i}.webp" alt="">`:''}<span><b>${n}</b>${l.length?`${l.length} ${l.length==1?'recipe':'recipes'}`:`${C[k][3].length} not cooked yet`}</span></button>`).join('')}</div>
+<div class="tiles${C.length>7?' two':''}" style="--n:${C.length>7?Math.ceil((C.length+1)/2):C.length+1}"><button aria-pressed="true" data-c="all"><img class="art" src="${ALL}.webp" loading="lazy" alt=""><span><b>All recipes</b>${D.length} recipes</span></button>${C.map(([n,i,l],k)=>`<button aria-pressed="false" data-c="${k}">${fs.existsSync(path.join(root,i+'.webp'))?`<img class="art" src="${i}.webp" loading="lazy" alt="">`:''}<span><b>${n}</b>${l.length?`${l.length} ${l.length==1?'recipe':'recipes'}`:`${C[k][3].length} not cooked yet`}</span></button>`).join('')}</div>
 <div id="shelf" aria-live="polite">${C.flatMap(c=>c[2].map(i=>by[i])).map(d=>card(d.id).replace('<a ',`<a data-in="${C.findIndex(c=>c[2].includes(d.id))}" `)).join('')}</div><p class="none" id="bare" hidden></p></section>
 ${DRAFTS.length?`<section id="drafts"><div class="dh"><h2>Not cooked yet</h2><p>Recipes I’ve worked out but haven’t made. Every number is still a plan.</p></div>
 <div class="chips" id="pc" role="group" aria-label="Choose a collection"><button aria-pressed="true" data-c="all">All recipes</button>${C.map(([n,,,l],k)=>l.length?`<button aria-pressed="false" data-c="${k}">${n}</button>`:'').join('')}</div>
 <div class="shelf" id="plans" aria-live="polite">${C.flatMap(c=>c[3].map(i=>DRAFTS.find(d=>d.id===i))).map(d=>(d.img?card(d.id):`<a class="dish" href="${d.id}.html"><span class="mk">${nt(d.title)}</span><span class="small">${d.count} ingredients, ${nb(d.time)}</span></a>`).replace('<a ',`<a data-in="${C.findIndex(c=>c[3].includes(d.id))}" `)).join('')}</div><p class="none" id="none" hidden></p></section>`:''}
-<section class="about" id="about"><h2>About</h2><div><p>I’m Leo. I cook at home, and I weigh everything, down to the salt.</p><p>${DRAFTS.length?'Everything in the collections is something I’ve cooked. What went wrong is written at the bottom of each page, along with what I’d change next time. What I haven’t made yet has its own list.':'A recipe only goes up here once I’ve cooked it. What went wrong is written at the bottom of each page, along with what I’d change next time.'}</p></div></section>
+
 </main>${foot}
 <script>{const all=q=>[...document.querySelectorAll(q)],names=${JSON.stringify(C.map(c=>c[0]))},press=(q,k)=>all(q).forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===k)),show=(q,k)=>all(q).filter(a=>!(a.hidden=k!=='all'&&a.dataset.in!==k)).length;
 const plans=k=>{const n=document.getElementById('none');if(!n)return;press('#pc button',k);const c=show('#plans a',k);n.hidden=!!c;n.textContent=c?'':'Nothing waiting in '+names[k]+'.'};
@@ -122,7 +140,7 @@ all('.tiles button').forEach(b=>b.onclick=()=>pick(b.dataset.c));all('#pc button
 // ---------- kitchen tips ----------
 write('tips.html',head('Kitchen tips, Leo Lee','Small things that save time, or save a dish.','tips.html','donburi')+`
 <body class="tipp">
-<header class="w"><a class="mk" href="index.html">Leo Lee</a><nav><a href="index.html#recipes">Recipes</a><a href="index.html#drafts">Not cooked yet</a><a href="tips.html" aria-current="page">Tips</a></nav></header>
+<header class="w"><a class="mk" href="index.html">Leo Lee</a><nav><a href="recipes.html">All recipes</a><a href="tips.html" aria-current="page">Tips</a><a href="index.html#about">About</a></nav></header>
 <main class="w"><div class="th"><h1>Kitchen tips</h1><p>Small things that save time, or save a dish.</p></div>
 ${tips.map(([g,...l])=>`<section class="tg"><h2>${g}</h2><dl>${l.map(([a,b])=>`<div><dt>${a}</dt><dd>${nb(b)}</dd></div>`).join('')}</dl></section>`).join('')}
 <p class="small credit">${credit}</p>
@@ -130,7 +148,7 @@ ${tips.map(([g,...l])=>`<section class="tg"><h2>${g}</h2><dl>${l.map(([a,b])=>`<
 </body></html>`);
 
 // ---------- the list of pages for search engines ----------
-if(!preview){const pages=['','tips.html',...D.map(d=>d.id+'.html'),...DRAFTS.map(d=>d.id+'.html')];
+if(!preview){const pages=['','recipes.html','tips.html',...D.map(d=>d.id+'.html'),...DRAFTS.map(d=>d.id+'.html')];
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p=>`<url><loc>${SITE+p}</loc></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`)}
 if(preview)for(const f of ['site.css','recipe.js','search.js','marker.woff2','hanken.woff2','paper.jpg','strip.jpg',...[...D,...DRAFTS].filter(d=>d.img).map(d=>d.img)])fs.copyFileSync(path.join(root,f),path.join(out,f));
