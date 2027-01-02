@@ -18,6 +18,7 @@ Run it from the main folder. Needs Node 18 or newer, nothing else.
 | `search.mjs` | Style words, other names for ingredients, and the shortcuts under the search box | R&D Kitchen project |
 | `menu.mjs` | The line under each title: main ingredient first, two to four names, one line on a small phone. A frozen dessert can carry its own instead, as `menu:'milk · vanilla'` in its recipe | R&D Kitchen project |
 | `inspiration.mjs` | Where the idea came from, one or two sentences, opens under the title. Only what Leo said, never a guess. A dish without one is fine. A frozen dessert can carry its own, as `insp` | R&D Kitchen project |
+| `balance.mjs` | “Flavor balance”, opens under the title next to Inspiration. Three to six lines: an ingredient, and the one job it does in the bite. From the notes. Never invent how it tasted | R&D Kitchen project |
 | `build.mjs`, `../site.css`, `../recipe.js`, `../search.js` | Page design, shared by everything | R&D Kitchen project |
 | `painter/` | The scripts that draw the plates | shared |
 | `og.py` | Makes the picture for shared links | shared |
