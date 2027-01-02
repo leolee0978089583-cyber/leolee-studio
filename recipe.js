@@ -105,3 +105,5 @@ all("[data-k]").forEach(box=>all(".t",box).forEach((b,i)=>{const t=T.find(t=>t.i
 const first=T.filter(t=>!t.ok).sort((a,b)=>a.end-b.end)[0],w=T.some(t=>t.ok)?"Timer done, ":first?first.txt+", ":"";if(document.title!=w+title)document.title=w+title}
 setInterval(tick,250);draw();sync();
 }
+/* Inspiration: the left side is centered next to the picture, so hold it still while the card opens */
+{const s=document.querySelector(".insp summary"),d=s?.closest(".hero>div"),free=()=>{d.style.alignSelf=d.style.marginTop=""};if(s){s.addEventListener("click",()=>{if(innerWidth<=760||d.style.marginTop)return;const h=d.parentElement,t=d.getBoundingClientRect().top-h.getBoundingClientRect().top-parseFloat(getComputedStyle(h).paddingTop);d.style.alignSelf="start";d.style.marginTop=t+"px"});addEventListener("resize",free)}}

@@ -8,6 +8,7 @@ import {drafts as frozenDrafts} from './frozen/drafts.mjs';
 import {tips,credit} from './tips.mjs';
 import {tags,also,skip,tries,proper} from './search.mjs';
 import {menu} from './menu.mjs';
+import {inspiration,moved} from './inspiration.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.join(here,'..');
 const pv=process.argv.indexOf('--preview'),preview=pv>0,out=preview?path.resolve(process.argv[pv+1]):root;
 fs.mkdirSync(out,{recursive:true});
@@ -47,6 +48,8 @@ for(const c of C){for(const i of c[2])if(!ids.includes(i))throw Error('Unknown d
 for(const d of [...D,...DRAFTS])if(!C.some(c=>c[2].includes(d.id)||c[3].includes(d.id)))throw Error('In no collection: '+d.id);
 for(const i of FRONT)if(!ids.includes(i))throw Error('Not a cooked dish, so not for the homepage: '+i);
 for(const d of [...D,...DRAFTS])if(!d.al)throw Error('No allergen line: '+d.id);
+for(const i in inspiration)if(![...D,...DRAFTS].some(d=>d.id===i))throw Error('Inspiration for a dish that isn’t here: '+i);
+for(const d of [...D,...DRAFTS]){d.insp||=inspiration[d.id];if(moved.includes(d.id))d.story=d.story.filter(x=>x[0]!=='Where it came from')}
 // The menu line under the title. A frozen dessert can carry its own, as `menu` in its recipe.
 for(const d of [...D,...DRAFTS]){d.menu||=menu[d.id];if(!d.menu){const f=[...frozen,...frozenDrafts].some(x=>x.id===d.id);if(!f)throw Error('No menu line: '+d.id);console.warn('No menu line yet: '+d.id)}}
 
@@ -81,7 +84,8 @@ write(d.id+'.html',head(d.title+(d.draft?' (not cooked yet)':'')+', Leo Lee',pla
 <body class="rec${d.draft?' draft':''}">
 <header class="w"><a class="mk" href="index.html">Leo Lee</a><nav><a href="recipes.html${d.draft?'#drafts':''}">All recipes</a><a href="#ingredients">Ingredients</a><a href="#method">Method</a><a href="#next-v">${nv}</a></nav></header>
 <main>
-<section class="hero w${d.img?'':' plain'}"><div>${d.draft?'<p class="tag">Not cooked yet</p>':''}<h1 class="mk">${nt(d.title)}</h1>${d.menu?`<p class="menu">${d.menu.split(' · ').map(x=>`<span>${x}</span>`).join('<i> · </i>')}</p>`:''}<p class="sub">${d.sub}</p>
+<section class="hero w${d.img?'':' plain'}"><div>${d.draft?'<p class="tag">Not cooked yet</p>':''}<h1 class="mk">${nt(d.title)}</h1>${d.menu?`<p class="menu">${d.menu.split(' · ').map(x=>`<span>${x}</span>`).join('<i> · </i>')}</p>`:''}<p class="sub">${d.sub}</p>${d.insp?`
+<details class="insp"><summary><span>Inspiration</span></summary><p>${nb(d.insp)}</p></details>`:''}
 <p class="facts">${d.draft?`<span><b>Last changed</b> ${nb(d.draft)}</span>`:`<span><b>Times cooked</b> ${d.times}</span><span><b>${d.ver}</b>${d.how?', '+d.how:d.changed?', changed since I cooked it':d.cooked?', '+d.cooked:', as cooked'}</span>`}${d.facts.map(([a,b])=>`<span><b>${a}</b> ${nb(b)}</span>`).join('')}</p>
 <button class="go" id="start">Start cooking</button></div>${d.img?`
 <figure><svg class="art" viewBox="${(d.vb||[0,0,d.iw,d.ih]).join(' ')}" role="img" aria-label="Pastel sketch: ${d.alt}"><image href="${d.img}" width="${d.iw}" height="${d.ih}"/>${d.raw||(d.L||[]).map(lab).join('')}</svg>${d.draft?`<figcaption class="small">${d.cap||'Drawn from the recipe. I haven’t made it yet.'}</figcaption>`:d.yours?(d.cap?`<figcaption class="small">${d.cap}</figcaption>`:''):`<figcaption class="small">${d.cap||'Drawn from the recipe. No photo of this one yet.'}</figcaption>`}</figure>`:''}</section>
