@@ -3,7 +3,7 @@
 // Never tag a diet or an allergen ("vegetarian", "nut free"). People could rely on it, and the search can't promise that.
 export const tags={
 'ny-strip':'French steak beef oven seared','beurre-blanc':'French Japanese steak beef oven seared','tartare':'French beef raw','donburi':'Japanese beef steak grilled rice bowl',
-'reverse-sear-ribeye':'French steak beef oven seared','beef-wellington':'British beef baked sous vide','wagyu-two-ways':'steak beef sous vide seared','beef-tendon-oden':'Japanese beef stew 關東煮',
+'reverse-sear-ribeye':'French Japanese steak beef oven seared rice bowl donburi','beef-wellington':'British beef baked sous vide','wagyu-two-ways':'steak beef sous vide seared','beef-tendon-oden':'Japanese beef stew 關東煮',
 'pizzetta':'Taiwanese Italian pizza 蛋餅','squash-salad':'Italian salad broiled torched','octopus':'Mediterranean seafood seared','goat-cheese-danbing':'Taiwanese breakfast 蛋餅','octopus-terrine':'Mediterranean seafood cold',
 'bonito-crudo':'Japanese Italian fish raw torched tataki','miso-black-cod':'Japanese fish broiled torched','rockfish-mosaic':'French Japanese fish sous vide','coconut-curry-salmon':'French fish curry','king-salmon-confit':'Japanese French fish sous vide','salmon-ochazuke':'Japanese fish raw torched rice bowl 茶泡飯','koji-calamari':'Japanese seafood seared',
 'golden-soup':'Chinese Taiwanese chicken pressure cooker 雞湯','akadashi-bordelaise':'Japanese French miso soup 味噌湯','maitake-akadashi':'Japanese French miso soup 味噌湯','sake-clam-soup':'Japanese seafood shellfish',
@@ -11,7 +11,7 @@ export const tags={
 'matcha-latte':'Japanese iced tea 抹茶','sicilian-coffee':'iced 西西里咖啡','mulled-zinfandel':'hot or iced wine',
 'creme-brulee':'French dessert baked torched','rice-pudding':'American dessert cold','toasted-rice-pudding':'American dessert cold','brown-butter-banana-bread':'American dessert baked','piped-butter-cookies':'Danish dessert baked 曲奇','apple-oatmeal-cookies':'American dessert baked',
 'basil-oil':'make ahead herb','garlic-chips':'make ahead fried crisp','raspberry-gel':'French make ahead','pickled-shallot':'pickle make ahead','pickled-lemon':'pickle make ahead','pickled-kumquat':'pickle make ahead','tomato-oil':'Italian make ahead','ginger-scallion-dip':'Chinese Cantonese sauce',
-'veal-stock':'French make ahead','roast-chicken-stock':'make ahead','blended-consomme':'French clear soup','ice-filtered-consomme':'French clear soup','peppercorn-sauce':'French steak sauce','red-wine-sauce':'French steak sauce'};
+'dashi':'Japanese kombu stock broth make ahead 出汁 高湯','soy-pan-sauce':'French Japanese steak sauce','veal-stock':'French make ahead','roast-chicken-stock':'make ahead','blended-consomme':'French clear soup','ice-filtered-consomme':'French clear soup','peppercorn-sauce':'French steak sauce','red-wine-sauce':'French steak sauce'};
 // Other names people type. If an ingredient holds the word on the left, the words on the right find it too.
 export const also=[
 [/scallion|green onion/,'scallion green onion spring onion 蔥'],[/shrimp/,'prawn 蝦'],[/squid|calamari/,'squid calamari 花枝'],[/gobo/,'burdock'],[/zucchini/,'courgette'],[/squash/,'squash 櫛瓜'],[/arugula/,'rocket'],[/daikon/,'radish 白蘿蔔'],

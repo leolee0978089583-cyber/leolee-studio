@@ -15,15 +15,15 @@ const D=[...recipes,...frozen],DRAFTS=[...drafts,...frozenDrafts.map(d=>({...d,k
 // A collection with nothing cooked yet still gets a tile. It counts its drafts instead. From eight collections on, the tiles go in two rows.
 // The collections on the All recipes page: name, the dish whose picture stands for it, the cooked dishes in it, and the drafts in it.
 const C=[['Appetizers','pizzetta',['pizzetta','squash-salad','octopus'],['goat-cheese-danbing','octopus-terrine']],
-['Soups','golden-soup',['golden-soup','akadashi-bordelaise'],['maitake-akadashi','sake-clam-soup']],
-['Beef','ny-strip',['ny-strip','beurre-blanc','tartare','donburi'],['reverse-sear-ribeye','beef-wellington','wagyu-two-ways','beef-tendon-oden']],
-['Seafood','bonito-crudo',['bonito-crudo','miso-black-cod'],['rockfish-mosaic','coconut-curry-salmon','king-salmon-confit','salmon-ochazuke','koji-calamari']],
+['Soups','golden-soup',['golden-soup','akadashi-bordelaise','sake-clam-soup'],['maitake-akadashi']],
+['Beef','ny-strip',['ny-strip','beurre-blanc','tartare','donburi','reverse-sear-ribeye','wagyu-two-ways'],['beef-wellington','beef-tendon-oden']],
+['Seafood','bonito-crudo',['bonito-crudo','miso-black-cod','salmon-ochazuke'],['rockfish-mosaic','coconut-curry-salmon','king-salmon-confit','koji-calamari']],
 ['Chicken','fried-chicken',['fried-chicken'],[]],
 ['Pasta and rice','seafood-pasta',['seafood-pasta'],['squash-pasta','mushroom-risotto']],
-['Drinks','matcha-latte',['matcha-latte','sicilian-coffee'],['mulled-zinfandel']],
-['Sweets','creme-brulee',['creme-brulee','rice-pudding','piped-butter-cookies'],['toasted-rice-pudding','brown-butter-banana-bread','apple-oatmeal-cookies']],
-['Garnishes','basil-oil',['basil-oil','garlic-chips','raspberry-gel','pickled-shallot'],['ginger-scallion-dip','pickled-lemon','pickled-kumquat','tomato-oil']],
-['Sauces and stocks','veal-stock',[],['veal-stock','roast-chicken-stock','blended-consomme','ice-filtered-consomme','peppercorn-sauce','red-wine-sauce']]];
+['Drinks','matcha-latte',['matcha-latte','sicilian-coffee','mulled-zinfandel'],[]],
+['Sweets','creme-brulee',['creme-brulee','rice-pudding','piped-butter-cookies','apple-oatmeal-cookies'],['toasted-rice-pudding','brown-butter-banana-bread']],
+['Garnishes','basil-oil',['basil-oil','garlic-chips','raspberry-gel','pickled-shallot','tomato-oil'],['ginger-scallion-dip','pickled-lemon','pickled-kumquat']],
+['Sauces and stocks','veal-stock',['soy-pan-sauce'],['dashi','veal-stock','roast-chicken-stock','blended-consomme','ice-filtered-consomme','peppercorn-sauce','red-wine-sauce']]];
 if(frozen.length||frozenDrafts.length)C.push(['Frozen',(frozen[0]||frozenDrafts[0]).id,frozen.map(d=>d.id),frozenDrafts.map(d=>d.id)]);
 const ALL='donburi'; // the picture on the "All recipes" tile
 const FRONT=['ny-strip','bonito-crudo','seafood-pasta','tartare','pizzetta','matcha-latte','piped-butter-cookies']; // the homepage: the first one is the big one
@@ -49,7 +49,8 @@ for(const d of [...D,...DRAFTS])if(!d.al)throw Error('No allergen line: '+d.id);
 
 const by=Object.fromEntries(D.map(d=>[d.id,d]));
 const nb=s=>s.replace(/(\d)–(\d)/g,'$1\u2060–\u2060$2').replace(/(\d) (?=(g|min|s|h|cm|mm)\b|°C)/g,'$1\u00a0');
-const nt=t=>t.split(' ').length<4?t:t.replace(/ (\S+)$/,'\u00a0$1');
+// Keeps the last two words of a long title together, so no word ends up alone. Not when they're long, because then they'd run into the picture.
+const nt=t=>{const w=t.split(' ');return w.length<4||(w.at(-1)+w.at(-2)).length>11?t:t.replace(/ (\S+)$/,'\u00a0$1')};
 // A label: text, x, y, tilt, arrow start x y, arrow tip x y. Optional: 'end' when x is the right edge of the word, and [x,y] to bend the arrow yourself.
 const lab=([t,x,y,r,x1,y1,x2,y2,end,q])=>{const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),[mx,my]=q||[(x1+x2)/2-Math.sin(a)*L*.16,(y1+y2)/2+Math.cos(a)*L*.16],b=Math.atan2(y2-my,x2-mx),p=(d)=>`${(x2-30*Math.cos(b+d)).toFixed(0)} ${(y2-30*Math.sin(b+d)).toFixed(0)}`;return `<text x="${x}" y="${y}"${end?' text-anchor="end"':''} transform="rotate(${r} ${x} ${y})">${t}</text><path d="M${x1} ${y1}Q${mx.toFixed(0)} ${my.toFixed(0)} ${x2} ${y2}M${p(.55)}L${x2} ${y2}L${p(-.55)}"/>`};
 const att=s=>s.replace(/<[^>]+>/g,'').replace(/&/g,'&amp;').replace(/"/g,'&quot;');
@@ -80,7 +81,7 @@ write(d.id+'.html',head(d.title+(d.draft?' (not cooked yet)':'')+', Leo Lee',pla
 <section class="hero w${d.img?'':' plain'}"><div>${d.draft?'<p class="tag">Not cooked yet</p>':''}<h1 class="mk">${nt(d.title)}</h1><p class="sub">${d.sub}</p>
 <p class="facts">${d.draft?`<span><b>Last changed</b> ${nb(d.draft)}</span>`:`<span><b>Times cooked</b> ${d.times}</span><span><b>${d.ver}</b>${d.how?', '+d.how:d.changed?', changed since I cooked it':d.cooked?', '+d.cooked:', as cooked'}</span>`}${d.facts.map(([a,b])=>`<span><b>${a}</b> ${nb(b)}</span>`).join('')}</p>
 <button class="go" id="start">Start cooking</button></div>${d.img?`
-<figure><svg class="art" viewBox="${(d.vb||[0,0,d.iw,d.ih]).join(' ')}" role="img" aria-label="Pastel sketch: ${d.alt}"><image href="${d.img}" width="${d.iw}" height="${d.ih}"/>${d.raw||(d.L||[]).map(lab).join('')}</svg>${d.draft?`<figcaption class="small">${d.cap||'Drawn from the recipe. I haven’t made it yet.'}</figcaption>`:d.yours?(d.cap?`<figcaption class="small">${d.cap}</figcaption>`:''):`<figcaption class="small">Drawn from the recipe. No photo of this one yet.</figcaption>`}</figure>`:''}</section>
+<figure><svg class="art" viewBox="${(d.vb||[0,0,d.iw,d.ih]).join(' ')}" role="img" aria-label="Pastel sketch: ${d.alt}"><image href="${d.img}" width="${d.iw}" height="${d.ih}"/>${d.raw||(d.L||[]).map(lab).join('')}</svg>${d.draft?`<figcaption class="small">${d.cap||'Drawn from the recipe. I haven’t made it yet.'}</figcaption>`:d.yours?(d.cap?`<figcaption class="small">${d.cap}</figcaption>`:''):`<figcaption class="small">${d.cap||'Drawn from the recipe. No photo of this one yet.'}</figcaption>`}</figure>`:''}</section>
 <div class="w cook">${d.warn?`<p class="warn">${nb(d.warn)}</p>`:''}
 <section id="ingredients"><div class="ih"><h2>Ingredients</h2><div class="un" role="group" aria-label="Units"><button data-u="g" aria-pressed="true">g, °C</button><button data-u="oz" aria-pressed="false">oz, °F</button></div></div><div class="srv"${d.fixed?' style="display:none"':''}><button id="less" aria-label="Fewer servings">−</button><output id="n">${d.base}</output><button id="more" aria-label="More servings">+</button><span id="unit">${d.unit?d.unit[d.base>1?1:0]:'servings'}</span></div>
 <p class="small"${d.fixed?' style="margin-top:10px"':''}>${d.draft?'A plan, not a tested recipe. ':''}${d.fixed?'':`Every amount rescales, in the method too. Times are for ${['','one','two','three','four','five','six'][d.base]}${d.unit?' '+d.unit[d.base>1?1:0]:''}.`}${d.note?(d.fixed?'':' ')+nb(d.note):''}</p><div id="ing"></div></section>

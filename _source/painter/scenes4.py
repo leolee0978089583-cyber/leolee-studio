@@ -68,9 +68,9 @@ def ochazuke(H):
     for g in([(1052,742),(1078,772),(1074,812)],[(1102,734),(1098,774),(1120,808)],[(1046,786),(1082,790),(1130,774)]):s.li(g,5,(82,18,30),.55,2,u)
     for k in range(15):
         x,y=470+r.normal(0,62),872+r.normal(0,26);f=P2(x,y,r.uniform(-46,40));L=r.uniform(62,104);m2=s.strip([f(-L,r.uniform(-14,14)),f(0,r.uniform(-16,16)),f(L,r.uniform(-14,14))],13,(18,26,22),(44,58,46),ink=.35 if k%3==0 else 0,sh=.6);s.li([f(-L*.7,-3),f(L*.5,-3)],3,(112,128,104),.4,1,m2)
-    for x,y,q_,R in[(842,850,-16,78),(932,892,12,70),(890,826,40,56)]:
-        f=P2(x,y,q_);c=s.b(path([f(-R,-20),f(-R*.3,-30),f(R*.7,-22),f(R,4),f(R*.5,26),f(-R*.6,24),f(-R,-20)],80,2),(64,50,42),(142,122,100),sh=.75,ink=.5,rim=14,lit=.3,tex=.2)
-        for j in np.linspace(-.7,.7,6):s.li([f(R*j,-22),f(R*j+8,0),f(R*j,20)],4,(206,194,172),.55,1.3,c)
+    # a little grated wasabi, where the crisp skin used to be. Leo makes it with sashimi salmon, no skin.
+    s.b(rock(r,890,852,62,9,.72),(116,138,66),(190,206,132),sh=.8,ink=.45,rim=30,lit=.34,tex=.2,bump=1.3)
+    for _ in range(26):s.dot(890+r.normal(0,26),850+r.normal(0,16),r.uniform(4,9),[(214,224,164),(132,154,78)][_%2],.7,1.2)
     for x,y,_ in scatter(r,760,690,360,210,46):s.dot(x+2,y+3,8,(120,96,60),.5,1.2,None,_,.6);s.dot(x,y,7,(238,216,170),.95,.8,None,_,.6)
     for x,y,q_ in scatter(r,700,800,260,90,16):f=P2(x,y,q_);s.b(E(x,y,14,10,q_),(70,118,48),(140,178,92),sh=.5,ink=.25,rim=8);s.dot(x,y,5,(214,226,168),.9,.9,None,q_,.7)
     return s,e
