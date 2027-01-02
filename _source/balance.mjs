@@ -2,7 +2,7 @@
 // B: the main characters. Three to six per dish, the lead first. The lead gets three or four sentences, the others two to four.
 // SUPPORT: secondary things you can see in the sketch. One to three short sentences. Being there for the look is a fine reason (Leo's call).
 // AT: sketch name -> note, only where the two are worded differently. Every name in a sketch must lead to a note, or the build stops.
-// Notes with no name in the sketch, like a sauce, are listed under the open note as "Also in it".
+// Notes with no name in the sketch, like a sauce, are listed under the open note as "Not in the sketch".
 // Say what it tastes like, what it does for the rest, and why it's there. No amounts: they don't follow the g / oz switch.
 // Never invent how a cook turned out. If something didn't work, say that.
 // Basics with one or two ingredients (oils, pickles, stocks) don't need notes.

@@ -55,7 +55,7 @@ export const enjoy={
  'miso-black-cod':'How silky the fish is, and how it falls into big flakes. Then the blistered edge, sweet and a little bitter.',
  'seafood-pasta':'The sauce, which tastes of the shells and not only of butter. Each kind of seafood has its own bite, so try them one by one.',
  'bonito-crudo':'The smoky skin against the soft, raw middle. Take fish and apple together.',
- 'donburi':'The ribeye cap: its soft, juicy fat and its smoky edge. Try one slice on its own. Then break the egg, and take beef, rice and shallot together.',
+ 'donburi':'The ribeye cap: its soft, juicy fat and its smoky edge. Try one slice on its own. Then break the yolk, and take beef, rice and shallot together.',
  'golden-soup':'How thick it is. Small sips, then some noodles or rice, and the clean, juicy chicken next to it.',
  'creme-brulee':'The first crack. Get the bitter sugar and the cold cream on the same spoon.',
  'akadashi-bordelaise':'The browned mushrooms, with wine and miso behind them.',

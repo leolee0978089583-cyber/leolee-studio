@@ -108,7 +108,7 @@ async def main():
         if await pg.locator(".tap").count():
             x=await pg.evaluate("[...document.querySelectorAll('.tap')].map(g=>[g.querySelector('text').textContent,g.querySelector('rect').getBoundingClientRect()]).filter(([t,r])=>r.height<40||r.width<40).map(([t])=>t)");ok("names big enough to tap",not x,x)
             await pg.locator(".tap").first.focus();await pg.keyboard.press("Enter");ok("a name opens from the keyboard",await pg.locator(".taste .card:visible").count()==1);x=await pg.evaluate("(()=>{const s=new Set([...document.querySelectorAll('.tap,.also button')].map(e=>e.getAttribute('aria-controls')));return [...document.querySelectorAll('.taste .card')].filter(c=>!s.has(c.id)).map(c=>c.textContent.slice(0,30))})()");ok("every note can be reached",not x,x)
-            if await pg.locator(".also button").count():await pg.locator(".also button").last.click();await pg.wait_for_timeout(80);ok("also in it opens one note",await pg.locator(".taste .card:visible").count()==1)
+            if await pg.locator(".also button").count():await pg.locator(".also button").last.click();await pg.wait_for_timeout(80);ok("not in the sketch opens one note",await pg.locator(".taste .card:visible").count()==1)
             await pg.evaluate("scrollTo(0,0)")
         ok("sideways scroll",await pg.evaluate("document.documentElement.scrollWidth")==w);await pg.screenshot(path=f"{OUT}{n}-{size}-top.png")
         await pg.evaluate("scrollTo(0,1500)");await pg.wait_for_timeout(120);r=await pg.evaluate("[scrollY,document.querySelector('header').getBoundingClientRect().top]");ok("the top bar stays when you scroll",r[0]>200 and abs(r[1])<1,r);await pg.screenshot(path=f"{OUT}{n}-{size}-down.png");await pg.evaluate("scrollTo(0,0)")
